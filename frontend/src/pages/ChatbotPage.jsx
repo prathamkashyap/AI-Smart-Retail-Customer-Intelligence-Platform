@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { BotMessageSquare, Send, User, Bot, Sparkles, Tag, HelpCircle } from 'lucide-react';
+import { BotMessageSquare, Send, User, Bot, Sparkles, HelpCircle } from 'lucide-react';
 import { api } from '../services/api';
 
 const ChatbotPage = () => {
@@ -121,6 +121,7 @@ const ChatbotPage = () => {
           <input
             type="text"
             value={inputText}
+            maxLength={2000}
             onChange={(e) => setInputText(e.target.value)}
             placeholder="Type your question (e.g. 'What is your return policy?')..."
             className="flex-1 p-3.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-color)] text-[var(--text-primary)] placeholder-[var(--text-secondary)] focus:outline-none focus:border-indigo-500 text-sm transition"

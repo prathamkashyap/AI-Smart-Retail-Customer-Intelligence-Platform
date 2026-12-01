@@ -1,5 +1,4 @@
 from datetime import datetime
-import os
 from sqlalchemy import create_engine, Column, Integer, String, Float, DateTime, ForeignKey, Text
 from sqlalchemy.orm import declarative_base, sessionmaker, relationship
 from app.config import settings
@@ -7,6 +6,7 @@ from app.config import settings
 # SQLite Engine setup with connect_args for multithreading
 engine = create_engine(
     settings.DATABASE_URL,
+    hide_parameters=True,
     connect_args={"check_same_thread": False} if "sqlite" in settings.DATABASE_URL else {}
 )
 

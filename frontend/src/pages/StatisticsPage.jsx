@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { BarChart3, Search, Download, Filter, Database, CheckCircle } from 'lucide-react';
+import { BarChart3, Search, Download, Filter } from 'lucide-react';
 import { api } from '../services/api';
 
 const StatisticsPage = () => {
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterType, setFilterType] = useState('ALL');
 
@@ -12,7 +13,11 @@ const StatisticsPage = () => {
 
   const loadLogs = async () => {
     try { setLoading(true); const data = await api.getLogs(100); setLogs(data.logs || []); }
-    catch (err) { console.error('Failed to load logs:', err); }
+    catch (err) {
+      setError(err.response?.status === 401
+        ? 'Stored prediction logs require operator access through the API.'
+        : 'Could not load prediction logs from the API.');
+    }
     finally { setLoading(false); }
   };
 
@@ -37,6 +42,10 @@ const StatisticsPage = () => {
     document.body.removeChild(link);
   };
 
+  if (error) {
+    return <p role="status" className="p-8 text-sm text-[var(--text-secondary)]">{error}</p>;
+  }
+
   return (
     <div className="p-8 space-y-8 max-w-7xl mx-auto">
       {/* Page Header Banner */}
@@ -47,7 +56,7 @@ const StatisticsPage = () => {
             System Prediction Logs & Historical Analytics
           </h2>
           <p className="text-xs text-[var(--text-secondary)] mt-1">
-            Complete audit trail of facial recognitions, product classifications, sentiment predictions, and chatbot intents.
+            Historical predictions from authorized requests.
           </p>
         </div>
         <button

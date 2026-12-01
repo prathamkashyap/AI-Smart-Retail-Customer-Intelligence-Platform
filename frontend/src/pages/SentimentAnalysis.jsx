@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { MessageSquareHeart, Send, Smile, Frown, Meh, Sparkles, Clock } from 'lucide-react';
+import React, { useState } from 'react';
+import { MessageSquareHeart, Send, Smile, Frown, Meh, Sparkles } from 'lucide-react';
 import { api } from '../services/api';
 
 const SentimentAnalysis = () => {
@@ -7,14 +7,6 @@ const SentimentAnalysis = () => {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
-  const [recentReviews, setRecentReviews] = useState([]);
-
-  useEffect(() => { loadRecentReviews(); }, []);
-
-  const loadRecentReviews = async () => {
-    try { const data = await api.getReviews(10); setRecentReviews(data.reviews || []); }
-    catch (err) { console.error('Failed to load reviews:', err); }
-  };
 
   const samplePrompts = [
     "This retail product is amazing and top quality! 5 stars!",
@@ -28,10 +20,11 @@ const SentimentAnalysis = () => {
     try {
       setLoading(true); setError(null);
       const data = await api.analyzeSentiment(text);
-      setResult(data); loadRecentReviews();
+      setResult(data);
     } catch (err) {
       console.error('Sentiment error:', err);
-      setError(err.response?.data?.detail || 'Failed to analyze text sentiment.');
+      const detail = err.response?.data?.detail;
+      setError(typeof detail === 'string' ? detail : 'Failed to analyze text sentiment.');
     } finally { setLoading(false); }
   };
 
@@ -54,7 +47,7 @@ const SentimentAnalysis = () => {
           Customer Review Sentiment Analysis (TF-IDF + Logistic Regression)
         </h2>
         <p className="text-xs text-[var(--text-secondary)] mt-1 max-w-2xl">
-          Analyzes customer feedback, preprocesses text (lowercasing, stopword removal, lemmatization), and predicts Positive, Negative, or Neutral sentiment.
+          Predicts Positive, Negative, or Neutral sentiment and shows the tokens used by the demo.
         </p>
       </div>
 
@@ -66,6 +59,7 @@ const SentimentAnalysis = () => {
           <div className="space-y-3">
             <textarea
               rows={5}
+              maxLength={4000}
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               placeholder="Enter customer review text here..."
@@ -123,7 +117,7 @@ const SentimentAnalysis = () => {
 
                 <div className="space-y-2">
                   <span className="text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider block">
-                    Cleaned & Lemmatized Tokens ({result.clean_tokens.length})
+                    Cleaned Tokens ({result.clean_tokens.length})
                   </span>
                   <div className="flex flex-wrap gap-2 p-3 rounded-xl bg-[var(--bg-input)] border border-[var(--border-color)]">
                     {result.clean_tokens.map((tok, idx) => (
@@ -141,21 +135,6 @@ const SentimentAnalysis = () => {
             )}
           </div>
 
-          {/* Logged Customer Reviews List */}
-          <div className="p-6 rounded-2xl glass-panel space-y-4">
-            <h3 className="text-base font-bold text-[var(--text-primary)] flex items-center justify-between">
-              <span>Recently Logged Customer Reviews</span>
-              <Clock className="w-4 h-4 text-[var(--text-secondary)]" />
-            </h3>
-            <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
-              {recentReviews.map((r) => (
-                <div key={r.id} className="p-3.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-color)] flex items-start justify-between gap-4 text-xs">
-                  <p className="text-[var(--text-primary)] font-medium leading-relaxed">{r.text}</p>
-                  <div className="shrink-0">{getSentimentBadge(r.sentiment)}</div>
-                </div>
-              ))}
-            </div>
-          </div>
         </div>
       </div>
     </div>

@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db, ChatLog, PredictionLog
 from app.pipeline import pipeline
+from app.security import has_operator_access
 from app.services.chatbot_service import chatbot_service
 from app.models.schemas import ChatbotRequest, ChatbotResponse
 
@@ -18,8 +19,9 @@ router = APIRouter(prefix="", tags=["Chatbot"])
     status_code=status.HTTP_200_OK,
     summary="Interact with Smart Retail FAQ Chatbot (Hybrid Rule-based + ML)",
 )
-async def chatbot_endpoint(
+def chatbot_endpoint(
     payload: ChatbotRequest,
+    authorized: bool = Depends(has_operator_access),
     db: Session = Depends(get_db),
 ):
     if not payload.message or not payload.message.strip():
@@ -35,28 +37,24 @@ async def chatbot_endpoint(
             vectorizer=pipeline.chatbot_vectorizer,
         )
 
-        # Log into ChatLogs table
-        new_log = ChatLog(
-            user_message=payload.message,
-            bot_response=res["bot_response"],
-            intent=res["intent"],
-            confidence=res["confidence"],
-        )
-        db.add(new_log)
-
-        # Log prediction
-        pred_log = PredictionLog(
-            prediction_type="chatbot_intent",
-            category=res["intent"],
-            confidence=res["confidence"],
-        )
-        db.add(pred_log)
-        db.commit()
+        if authorized:
+            db.add(ChatLog(
+                user_message=payload.message,
+                bot_response=res["bot_response"],
+                intent=res["intent"],
+                confidence=res["confidence"],
+            ))
+            db.add(PredictionLog(
+                prediction_type="chatbot_intent",
+                category=res["intent"],
+                confidence=res["confidence"],
+            ))
+            db.commit()
 
         return res
-    except Exception as e:
-        logger.error(f"Error in chatbot endpoint: {e}")
+    except Exception:
+        logger.exception("Chatbot inference failed")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Chatbot error: {str(e)}",
+            detail="Chatbot inference failed.",
         )

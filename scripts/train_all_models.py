@@ -3,7 +3,6 @@ import sys
 import pickle
 import json
 import numpy as np
-import cv2
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 
@@ -51,40 +50,6 @@ def train_product_classifier():
     with open(settings.PRODUCT_CLASSIFIER_PATH, "wb") as f:
         pickle.dump(clf, f)
     print(f"Saved Product Classifier model to {settings.PRODUCT_CLASSIFIER_PATH}")
-
-
-def train_face_db():
-    """Generates initial registered customer facial encodings."""
-    print("--- Generating Face Recognition Database ---")
-    encodings_db = {
-        "metadata": {"total_customers": 3, "version": "1.0"},
-        "encodings": {}
-    }
-
-    customers = [
-        {"id": "CUST-1001", "name": "Alice Vance", "color": (255, 100, 100)},
-        {"id": "CUST-1002", "name": "Bob Smith", "color": (100, 255, 100)},
-        {"id": "CUST-1003", "name": "Charlie Brown", "color": (100, 100, 255)},
-    ]
-
-    for cust in customers:
-        # Generate synthetic face canvas with facial features
-        canvas = np.full((128, 128, 3), 200, dtype=np.uint8)
-        # Draw eyes and mouth for facial features
-        cv2.circle(canvas, (40, 45), 10, cust["color"], -1)
-        cv2.circle(canvas, (88, 45), 10, cust["color"], -1)
-        cv2.ellipse(canvas, (64, 85), (25, 12), 0, 0, 180, (50, 50, 50), 3)
-
-        encoding = cv_service.compute_face_encoding(canvas, (20, 20, 88, 88))
-        encodings_db["encodings"][cust["id"]] = {
-            "name": cust["name"],
-            "encoding": encoding.tolist(),
-        }
-
-    os.makedirs(settings.MODEL_DIR, exist_ok=True)
-    with open(settings.FACE_DB_PATH, "wb") as f:
-        pickle.dump(encodings_db, f)
-    print(f"Saved Face Encodings DB to {settings.FACE_DB_PATH}")
 
 
 def train_sentiment_model():
@@ -175,7 +140,6 @@ def train_chatbot_model():
 if __name__ == "__main__":
     print("Beginning Model Training Pipeline...")
     train_product_classifier()
-    train_face_db()
     train_sentiment_model()
     train_chatbot_model()
     print("ALL MODELS TRAINED AND SERIALIZED SUCCESSFULLY!")

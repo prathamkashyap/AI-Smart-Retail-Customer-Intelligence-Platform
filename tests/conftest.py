@@ -1,6 +1,8 @@
 import os
 import sys
 import io
+from secrets import token_hex
+
 import pytest
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
@@ -9,6 +11,7 @@ import numpy as np
 import cv2
 from PIL import Image
 from fastapi.testclient import TestClient
+from pydantic import SecretStr
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
@@ -18,50 +21,44 @@ from app.pipeline import pipeline
 from app.config import settings
 
 
-TEST_DATABASE_URL = "sqlite:///./test_smart_retail.db"
-
-engine = create_engine(TEST_DATABASE_URL, connect_args={"check_same_thread": False})
-TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+@pytest.fixture(scope="session")
+def test_engine(tmp_path_factory):
+    test_db = tmp_path_factory.mktemp("retail-db") / "test.db"
+    engine = create_engine(f"sqlite:///{test_db}", connect_args={"check_same_thread": False})
+    Base.metadata.create_all(bind=engine)
+    yield engine
+    engine.dispose()
 
 
 @pytest.fixture(scope="session", autouse=True)
 def setup_test_environment():
-    Base.metadata.create_all(bind=engine)
     pipeline.initialize()
-    yield
-    Base.metadata.drop_all(bind=engine)
-    if os.path.exists("./test_smart_retail.db"):
-        try:
-            os.remove("./test_smart_retail.db")
-        except Exception:
-            pass
 
 
 @pytest.fixture
-def db_session():
-    connection = engine.connect()
+def db_session(test_engine):
+    connection = test_engine.connect()
     transaction = connection.begin()
-    session = TestingSessionLocal(bind=connection)
-
-    yield session
-
-    session.close()
+    with sessionmaker(bind=connection)() as session:
+        yield session
     transaction.rollback()
     connection.close()
 
 
 @pytest.fixture
-def client(db_session):
-    def override_get_db():
-        try:
-            yield db_session
-        finally:
-            pass
-
-    app.dependency_overrides[get_db] = override_get_db
+def client(db_session, monkeypatch):
+    monkeypatch.setattr("app.main.init_db", lambda: None)
+    monkeypatch.setattr(settings, "API_KEY", None)
+    monkeypatch.setitem(app.dependency_overrides, get_db, lambda: db_session)
     with TestClient(app) as test_client:
         yield test_client
-    app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def operator_headers(client, monkeypatch):
+    key = token_hex(32)
+    monkeypatch.setattr(settings, "API_KEY", SecretStr(key))
+    return {"X-API-Key": key}
 
 
 @pytest.fixture

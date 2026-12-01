@@ -1,24 +1,5 @@
-from datetime import datetime
-from typing import List, Optional, Dict, Any
+from typing import List, Dict
 from pydantic import BaseModel, Field
-
-
-# --- Face Recognition Schemas ---
-class BoundingBox(BaseModel):
-    x: int
-    y: int
-    w: int
-    h: int
-
-
-class FaceRecognitionResponse(BaseModel):
-    customer_id: str
-    customer_name: Optional[str] = "Unknown Customer"
-    known: bool
-    confidence: float
-    visit_time: str
-    face_detected: bool
-    bounding_box: Optional[BoundingBox] = None
 
 
 # --- Product Classification Schemas ---
@@ -38,7 +19,7 @@ class ProductClassificationResponse(BaseModel):
 
 # --- Sentiment Analysis Schemas ---
 class SentimentRequest(BaseModel):
-    text: str = Field(..., min_length=1, description="Customer review or feedback text")
+    text: str = Field(..., min_length=1, max_length=4000, description="Customer review or feedback text")
 
 
 class SentimentResponse(BaseModel):
@@ -50,7 +31,7 @@ class SentimentResponse(BaseModel):
 
 # --- Chatbot Schemas ---
 class ChatbotRequest(BaseModel):
-    message: str = Field(..., min_length=1, description="User input message to chatbot")
+    message: str = Field(..., min_length=1, max_length=2000, description="User input message to chatbot")
 
 
 class ChatbotResponse(BaseModel):
@@ -97,6 +78,7 @@ class HealthResponse(BaseModel):
     status: str
     version: str
     models_loaded: bool
+    components: dict[str, bool]
     environment: str
 
 

@@ -1,16 +1,16 @@
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, time, timedelta
 import logging
-from typing import Dict, Any, List
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 
-from app.database import get_db, CustomerVisit, Review, PredictionLog, Customer
+from app.database import get_db, CustomerVisit, Review, PredictionLog
+from app.security import require_operator
 from app.models.schemas import DashboardStatsResponse, DailyVisitStat, MonthlyVisitStat, SentimentDistribution
 
 logger = logging.getLogger("dashboard_router")
 
-router = APIRouter(prefix="/dashboard", tags=["Dashboard & Analytics"])
+router = APIRouter(prefix="/dashboard", tags=["Dashboard & Analytics"], dependencies=[Depends(require_operator)])
 
 
 @router.get(
@@ -32,18 +32,18 @@ def get_dashboard_stats(db: Session = Depends(get_db)):
         neu_reviews = db.query(Review).filter(Review.sentiment == "Neutral").count()
 
         # Daily visit trend (last 7 days)
-        today = datetime.utcnow().date()
-        daily_stats: List[DailyVisitStat] = []
+        today = datetime.now(UTC).date()
+        daily_stats: list[DailyVisitStat] = []
         for i in range(6, -1, -1):
             day_date = today - timedelta(days=i)
-            day_start = datetime(day_date.year, day_date.month, day_date.day, 0, 0, 0)
-            day_end = datetime(day_date.year, day_date.month, day_date.day, 23, 59, 59)
+            day_start = datetime.combine(day_date, time.min)
+            day_end = day_start + timedelta(days=1)
 
             day_total = db.query(CustomerVisit).filter(
-                CustomerVisit.visit_time >= day_start, CustomerVisit.visit_time <= day_end
+                CustomerVisit.visit_time >= day_start, CustomerVisit.visit_time < day_end
             ).count()
             day_ret = db.query(CustomerVisit).filter(
-                CustomerVisit.visit_time >= day_start, CustomerVisit.visit_time <= day_end, CustomerVisit.status == "Known"
+                CustomerVisit.visit_time >= day_start, CustomerVisit.visit_time < day_end, CustomerVisit.status == "Known"
             ).count()
             day_unk = day_total - day_ret
 
@@ -56,24 +56,25 @@ def get_dashboard_stats(db: Session = Depends(get_db)):
                 )
             )
 
-        # Monthly visit trend (last 6 months)
-        monthly_stats: List[MonthlyVisitStat] = [
-            MonthlyVisitStat(month="Feb", visits=int(total_visits * 0.12) + 14),
-            MonthlyVisitStat(month="Mar", visits=int(total_visits * 0.15) + 18),
-            MonthlyVisitStat(month="Apr", visits=int(total_visits * 0.18) + 22),
-            MonthlyVisitStat(month="May", visits=int(total_visits * 0.20) + 26),
-            MonthlyVisitStat(month="Jun", visits=int(total_visits * 0.22) + 30),
-            MonthlyVisitStat(month="Jul", visits=total_visits),
-        ]
+        # The database stores UTC timestamps without a timezone offset.
+        monthly_stats = []
+        month_start = datetime(today.year, today.month, 1)
+        month_end = (month_start + timedelta(days=32)).replace(day=1)
+        for _ in range(6):
+            count = db.query(CustomerVisit).filter(
+                CustomerVisit.visit_time >= month_start, CustomerVisit.visit_time < month_end
+            ).count()
+            monthly_stats.append(MonthlyVisitStat(month=month_start.strftime("%b"), visits=count))
+            month_end = month_start
+            month_start = (month_start - timedelta(days=1)).replace(day=1)
+        monthly_stats.reverse()
 
         # Top product categories logged in prediction logs
         prod_logs = db.query(PredictionLog.category, func.count(PredictionLog.id))\
                       .filter(PredictionLog.prediction_type == "product_classification")\
                       .group_by(PredictionLog.category).all()
 
-        top_categories: Dict[str, int] = {cat: count for cat, count in prod_logs} if prod_logs else {
-            "Shoes": 42, "Clothes": 68, "Electronics": 35, "Groceries": 51, "Bags": 29
-        }
+        top_categories = {cat: count for cat, count in prod_logs if cat is not None}
 
         return DashboardStatsResponse(
             total_visits=total_visits,
@@ -91,11 +92,11 @@ def get_dashboard_stats(db: Session = Depends(get_db)):
             monthly_visits=monthly_stats,
             top_product_categories=top_categories,
         )
-    except Exception as e:
-        logger.error(f"Error fetching dashboard stats: {e}")
+    except Exception:
+        logger.exception("Dashboard stats failed")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Dashboard error: {str(e)}",
+            detail="Dashboard stats failed.",
         )
 
 

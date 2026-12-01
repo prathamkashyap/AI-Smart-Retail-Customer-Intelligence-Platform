@@ -1,11 +1,8 @@
-import os
 import pickle
 import logging
-from typing import Optional, Dict, Any
+from typing import Optional, Any
 
 from app.config import settings
-from app.services.cv_service import cv_service
-from app.services.nlp_service import nlp_service
 from app.services.chatbot_service import chatbot_service
 
 logger = logging.getLogger("model_pipeline")
@@ -29,42 +26,42 @@ class ModelPipelineSingleton:
 
         logger.info("Initializing Model Pipeline & Loading Artifacts...")
 
-        # 1. Product Classifier Model
         self.product_classifier_model = self._load_pickle(settings.PRODUCT_CLASSIFIER_PATH)
-
-        # 2. Face Recognition Encodings Database
-        self.face_db = self._load_pickle(settings.FACE_DB_PATH)
-        if not self.face_db:
-            self.face_db = {"metadata": {}, "encodings": {}}
-
-        # 3. Sentiment Model & Vectorizer
         self.sentiment_model = self._load_pickle(settings.SENTIMENT_MODEL_PATH)
         self.sentiment_vectorizer = self._load_pickle(settings.SENTIMENT_VECTORIZER_PATH)
 
-        # 4. Chatbot Model & Vectorizer
         self.chatbot_model = self._load_pickle(settings.CHATBOT_MODEL_PATH)
         self.chatbot_vectorizer = self._load_pickle(settings.CHATBOT_VECTORIZER_PATH)
 
-        # 5. Load Intents FAQ JSON into Chatbot Service
         chatbot_service.load_intents(settings.INTENTS_FILE_PATH)
 
         self._is_initialized = True
-        logger.info("All 4 ML Models and Databases Loaded Successfully!")
+        logger.info("Pipeline component availability: %s", self.component_status())
+
+    def component_status(self) -> dict[str, bool]:
+        return {
+            "product_classifier": getattr(self, "product_classifier_model", None) is not None,
+            "sentiment_model": (
+                getattr(self, "sentiment_model", None) is not None
+                and getattr(self, "sentiment_vectorizer", None) is not None
+            ),
+            "chatbot_model": (
+                getattr(self, "chatbot_model", None) is not None
+                and getattr(self, "chatbot_vectorizer", None) is not None
+            ),
+            "chatbot_faq": bool(chatbot_service.rule_patterns),
+        }
 
     def _load_pickle(self, file_path: str) -> Optional[Any]:
-        """Safely loads a serialized pickle file."""
-        if os.path.exists(file_path):
-            try:
-                with open(file_path, "rb") as f:
-                    obj = pickle.load(f)
-                logger.info(f"Loaded model artifact from {file_path}")
-                return obj
-            except Exception as e:
-                logger.error(f"Error loading model artifact {file_path}: {e}")
-                return None
-        else:
-            logger.warning(f"Model artifact not found at {file_path}. Dynamic fallback will be active.")
-            return None
+        """Load a trusted, operator-provisioned local model artifact."""
+        try:
+            with open(file_path, "rb") as artifact:
+                return pickle.load(artifact)
+        except FileNotFoundError:
+            logger.warning("Model artifact not found at %s", file_path)
+        except Exception:
+            logger.exception("Failed to load model artifact %s", file_path)
+        return None
 
 
 pipeline = ModelPipelineSingleton()

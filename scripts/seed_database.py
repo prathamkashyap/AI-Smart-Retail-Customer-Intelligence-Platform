@@ -1,3 +1,4 @@
+import argparse
 from datetime import datetime, timedelta
 import random
 import os
@@ -8,19 +9,22 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 from app.database import init_db, SessionLocal, Customer, CustomerVisit, Review, ChatLog, PredictionLog
 
 
+from app.config import settings
+
+
 def seed():
-    print("--- Seeding Database with Synthetic Analytics Data ---")
+    if settings.ENVIRONMENT != "development":
+        raise SystemExit("Demo seeding requires ENVIRONMENT=development.")
     init_db()
-    db = SessionLocal()
+    with SessionLocal.begin() as db:
+        tables = (CustomerVisit, Customer, Review, ChatLog, PredictionLog)
+        if any(db.query(table.id).first() is not None for table in tables):
+            raise SystemExit("Database already contains records. Use a separate, empty demo database.")
+        add_demo_rows(db)
+    print("Synthetic demo database seeded.")
 
-    # Clear existing records
-    db.query(CustomerVisit).delete()
-    db.query(Customer).delete()
-    db.query(Review).delete()
-    db.query(ChatLog).delete()
-    db.query(PredictionLog).delete()
-    db.commit()
 
+def add_demo_rows(db):
     # 1. Customers
     customers_data = [
         ("CUST-1001", "Alice Vance"),
@@ -34,7 +38,7 @@ def seed():
         c = Customer(customer_code=code, name=name)
         db.add(c)
         db_customers.append(c)
-    db.commit()
+    db.flush()
 
     # 2. Customer Visits over last 30 days
     now = datetime.utcnow()
@@ -111,11 +115,8 @@ def seed():
             confidence=conf,
         )
         db.add(p_log)
-
-    db.commit()
-    db.close()
-    print("Database Seeded Successfully!")
-
-
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Add synthetic rows to an empty development database.")
+    parser.add_argument("--demo", action="store_true", required=True, help="Confirm this is a synthetic demo database.")
+    parser.parse_args()
     seed()

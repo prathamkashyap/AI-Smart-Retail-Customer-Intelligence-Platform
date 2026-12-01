@@ -12,7 +12,7 @@ import {
 const Sidebar = ({ activeTab, setActiveTab }) => {
   const menuItems = [
     { id: 'dashboard', label: 'Overview', icon: LayoutDashboard },
-    { id: 'face', label: 'Face Recognition', icon: UserCheck },
+    { id: 'face', label: 'Customer Intelligence', icon: UserCheck },
     { id: 'product', label: 'Product Classifier', icon: PackageSearch },
     { id: 'sentiment', label: 'Sentiment Analysis', icon: MessageSquareHeart },
     { id: 'chatbot', label: 'FAQ Chatbot', icon: BotMessageSquare },
@@ -59,7 +59,7 @@ const Sidebar = ({ activeTab, setActiveTab }) => {
       {/* Footer info */}
       <div className="p-4 m-4 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] text-xs text-[var(--text-secondary)]">
         <p className="font-semibold text-[var(--text-primary)]">FastAPI + CV + NLP</p>
-        <p className="mt-1 text-[var(--text-secondary)]">Connected to local backend on port 8000.</p>
+        <p className="mt-1 text-[var(--text-secondary)]">Retail inference demos</p>
       </div>
     </aside>
   );

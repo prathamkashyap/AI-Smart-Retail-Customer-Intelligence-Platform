@@ -31,10 +31,6 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Download Haar Cascade
-        run: |
-          curl -sSL -o data/haarcascade_frontalface_default.xml https://raw.githubusercontent.com/opencv/opencv/master/data/haarcascade_frontalface_default.xml
-
       - name: Run Pytest Suite
         run: |
           PYTHONPATH=. pytest -v
@@ -49,7 +45,8 @@ jobs:
       - name: Build React Frontend
         run: |
           cd frontend
-          npm install
+          npm ci
+          npm run lint
           npm run build
 
       - name: Build Docker Image
