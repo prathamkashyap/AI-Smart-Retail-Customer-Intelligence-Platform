@@ -15,6 +15,30 @@
 
 Require approval before making changes to the deployment. Rotate or remove the exposed key, verify both deployed services against the reviewed revision, and check that a fresh browser bundle contains no privileged credential. Inspect restricted route status, persistence behavior, previous deployment or rollback URLs, and history exposure as described in the [risk register](audit/risk-register.md#deployment-and-key-rotation).
 
+## M1 local review
+
+- Run an explicit Alembic migration against fresh disposable SQLite and PostgreSQL databases. Do not migrate the preserved runtime database.
+- Demonstrate compatible legacy adoption and clear rejection of incomplete legacy schemas on disposable copies only.
+- Verify constraints, transaction rollback, check-in idempotency conflicts, authorization, anonymous non-persistence, retired biometric routes, and bounded inference recovery.
+- Verify actual grouped analytics, UTC period boundaries, empty results, deterministic pagination, and synthetic-data provenance.
+- Require a clean staged-path and secret review. PostgreSQL or browser gates that were not actually run keep the milestone partially verified.
+
+### M1 final verification status
+
+- SQLite migrations, data preservation, constraints, rollback, idempotency,
+  concurrent duplicate handling, API boundaries, bounded inference, analytics,
+  frontend lint/build, and isolated Chromium browser smoke passed locally.
+- PostgreSQL 16.16 verification passed on a disposable Docker container bound
+  only to localhost, using a tmpfs data directory, no persistent volume, and
+  temporary credentials. Fresh/repeat migrations, schema inspection, rollback
+  policy, legacy adoption, constraints, transactions, concurrent idempotency,
+  API authorization, anonymous non-persistence, analytics, filtering, and
+  pagination were exercised by five PostgreSQL integration tests.
+- The complete backend suite passed 54 tests with that explicit disposable URL;
+  SQLite migration/regression, frontend lint/build/audit, and isolated Chromium
+  smoke had already passed. M1 is fully verified locally. Deployment and
+  external operational actions remain separate gates.
+
 ## V2 release targets
 
 | Area | Acceptance |

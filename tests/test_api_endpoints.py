@@ -49,7 +49,8 @@ def test_product_model_error_returns_503(client, sample_image_bytes, monkeypatch
     monkeypatch.setattr(pipeline, "product_classifier_model", BrokenClassifier())
     response = client.post("/classify-product", files={"file": ("test.jpg", sample_image_bytes, "image/jpeg")})
     assert response.status_code == 503
-    assert response.json()["detail"] == "Product classifier unavailable."
+    assert response.json()["code"] == "dependency_unavailable"
+    assert response.json()["message"] == "Product classifier unavailable."
     assert db_session.query(PredictionLog).count() == 0
 
 
@@ -125,30 +126,61 @@ def test_empty_dashboard_contains_no_fabricated_counts(client, operator_headers)
     assert response.status_code == 200
     data = response.json()
     assert data["total_visits"] == 0
-    assert [entry["visits"] for entry in data["monthly_visits"]] == [0] * 6
+    assert all(entry["visits"] == 0 for entry in data["monthly_visits"])
     assert data["top_product_categories"] == {}
 
 
-def test_dashboard_counts_month_bounds_across_years(client, operator_headers, db_session, monkeypatch):
-    class January(datetime):
-        @classmethod
-        def now(cls, tz=None):
-            return cls(2026, 1, 2, tzinfo=UTC).astimezone(tz)
-
-    monkeypatch.setattr(dashboard, "datetime", January)
-    dates = [datetime(2025, 7, 31), datetime(2025, 12, 31, 23, 59, 59, 999999), datetime(2026, 1, 1)]
+def test_dashboard_counts_month_bounds_across_years(client, operator_headers, db_session):
+    dates = [
+        datetime(2025, 12, 31, 23, 59, 59, 999999, tzinfo=UTC),
+        datetime(2026, 1, 1, tzinfo=UTC),
+    ]
     db_session.add_all([
         CustomerVisit(customer_code="TEST", status="Known", confidence=1, visit_time=date)
         for date in dates
     ])
-    db_session.add(PredictionLog(prediction_type="product_classification", category="Shoes", confidence=1))
+    db_session.add(
+        PredictionLog(
+            prediction_type="product_classification",
+            category="Shoes",
+            confidence=1,
+            created_at=datetime(2026, 1, 1, tzinfo=UTC),
+        )
+    )
     db_session.flush()
-    data = client.get("/dashboard/stats", headers=operator_headers).json()
-    assert data["total_visits"] == 3
-    assert data["daily_visits"][-3]["visits"] == 1  # December 31, including fractional seconds
-    assert data["monthly_visits"][-2:] == [{"month": "Dec", "visits": 1}, {"month": "Jan", "visits": 1}]
+    data = client.get(
+        "/dashboard/stats?start=2025-12-31T00:00:00Z&end=2026-01-02T00:00:00Z",
+        headers=operator_headers,
+    ).json()
+    assert data["total_visits"] == 2
+    daily = {entry["date"]: entry["visits"] for entry in data["daily_visits"]}
+    assert daily["2025-12-31"] == 1
+    assert daily["2026-01-01"] == 1
+    monthly = {entry["month"]: entry["visits"] for entry in data["monthly_visits"]}
+    assert monthly["2025-12"] == 1
+    assert monthly["2026-01"] == 1
     assert sum(entry["visits"] for entry in data["monthly_visits"]) == 2
     assert data["top_product_categories"] == {"Shoes": 1}
+
+
+def test_returning_customer_counts_require_two_visits_in_the_same_period(client, operator_headers, db_session):
+    customer = Customer(customer_code="RETURN-01", name="Synthetic Customer", source="test")
+    db_session.add(customer)
+    db_session.flush()
+    db_session.add_all([
+        CustomerVisit(customer_id=customer.id, customer_code=customer.customer_code, status="Known", confidence=1, visit_time=datetime(2026, 1, 1, 9, tzinfo=UTC)),
+        CustomerVisit(customer_id=customer.id, customer_code=customer.customer_code, status="Known", confidence=1, visit_time=datetime(2026, 1, 1, 12, tzinfo=UTC)),
+        CustomerVisit(customer_id=customer.id, customer_code=customer.customer_code, status="Known", confidence=1, visit_time=datetime(2026, 1, 2, 9, tzinfo=UTC)),
+    ])
+    db_session.flush()
+    data = client.get(
+        "/api/v1/dashboard/stats?start=2026-01-01T00:00:00Z&end=2026-01-03T00:00:00Z",
+        headers=operator_headers,
+    ).json()
+    assert data["unique_customers"] == 1
+    assert data["returning_customers"] == 1
+    daily = {entry["date"]: entry["returning_customers"] for entry in data["daily_visits"]}
+    assert daily == {"2026-01-01": 1, "2026-01-02": 0}
 
 
 @pytest.mark.parametrize(("path", "field", "length"), [
@@ -165,6 +197,7 @@ def test_body_size_bound_with_or_without_content_length(client, path):
     for content in (payload, iter([payload[:10], payload[10:]])):
         response = client.post(path, content=content, headers={"Content-Type": content_type})
         assert response.status_code == 413
+        assert response.json()["code"] == "request_too_large"
 
 
 def test_image_validation(client):

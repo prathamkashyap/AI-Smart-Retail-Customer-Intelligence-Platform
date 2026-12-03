@@ -1,55 +1,40 @@
-import logging
-from fastapi import APIRouter, HTTPException, Depends, status
-from sqlalchemy.orm import Session
+from __future__ import annotations
 
-from app.database import get_db, Review, PredictionLog
-from app.pipeline import pipeline
-from app.security import has_operator_access
-from app.services.nlp_service import nlp_service
+import logging
+
+import anyio
+from fastapi import APIRouter, Depends, HTTPException, status
+
+from app.inference import inference_executor
 from app.models.schemas import SentimentRequest, SentimentResponse
+from app.persistence import record_sentiment
+from app.pipeline import pipeline
+from app.security import enforce_public_inference_rate_limit, has_operator_access
+from app.services.nlp_service import nlp_service
 
 logger = logging.getLogger("nlp_router")
+router = APIRouter(tags=["Natural Language Processing"])
 
-router = APIRouter(prefix="", tags=["Natural Language Processing"])
 
-
-@router.post(
-    "/analyze-sentiment",
-    response_model=SentimentResponse,
-    status_code=status.HTTP_200_OK,
-    summary="Analyze customer review sentiment (Positive, Negative, Neutral)",
-)
-def analyze_sentiment(
+@router.post("/analyze-sentiment", response_model=SentimentResponse, summary="Analyze customer review sentiment")
+async def analyze_sentiment(
     payload: SentimentRequest,
     authorized: bool = Depends(has_operator_access),
-    db: Session = Depends(get_db),
-):
-    if not payload.text or not payload.text.strip():
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Text field cannot be empty.",
-        )
-
+    _rate_limit: None = Depends(enforce_public_inference_rate_limit),
+) -> SentimentResponse:
     try:
-        res = nlp_service.analyze_sentiment(
+        result = await inference_executor.run(
+            nlp_service.analyze_sentiment,
             payload.text,
-            model=pipeline.sentiment_model,
-            vectorizer=pipeline.sentiment_vectorizer,
+            pipeline.sentiment_model,
+            pipeline.sentiment_vectorizer,
         )
-
+        response = SentimentResponse.model_validate(result)
         if authorized:
-            db.add(Review(text=payload.text, sentiment=res["sentiment"], confidence=res["confidence"]))
-            db.add(PredictionLog(
-                prediction_type="sentiment_analysis",
-                category=res["sentiment"],
-                confidence=res["confidence"],
-            ))
-            db.commit()
-
-        return res
+            await anyio.to_thread.run_sync(record_sentiment, payload.text, response.sentiment, response.confidence)
+        return response
+    except HTTPException:
+        raise
     except Exception:
-        logger.exception("Sentiment analysis failed")
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Sentiment analysis failed.",
-        )
+        logger.exception("Sentiment inference failed")
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Sentiment model unavailable.")

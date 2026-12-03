@@ -16,6 +16,12 @@ def test_demo_seeder_never_replaces_existing_data(tmp_path):
     assert run().returncode != 0
     assert run("--demo", ENVIRONMENT="production").returncode != 0
     assert not database.exists()
+    migration = Path(__file__).resolve().parents[1] / "scripts" / "migrate.py"
+    assert subprocess.run(
+        [sys.executable, str(migration), "--database-url", f"sqlite:///{database}"],
+        env=env,
+        capture_output=True,
+    ).returncode == 0
     assert run("--demo").returncode == 0
     with sqlite3.connect(database) as conn:
         conn.execute("UPDATE customers SET name = ?", ("Must be preserved",))

@@ -31,7 +31,7 @@ function App() {
       case 'face':
         return {
           title: 'Customer Intelligence',
-          subtitle: 'Customer identification and visit tracking.',
+          subtitle: 'Biometrics are disabled; operator-verified customer codes are supported by the API.',
         };
       case 'product':
         return {

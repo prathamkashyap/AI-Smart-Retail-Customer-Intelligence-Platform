@@ -3,7 +3,9 @@ import { BarChart3, Search, Download, Filter } from 'lucide-react';
 import { api } from '../services/api';
 
 const StatisticsPage = () => {
+  const pageSize = 50;
   const [logs, setLogs] = useState([]);
+  const [page, setPage] = useState({ limit: pageSize, offset: 0, total: 0 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
@@ -11,8 +13,13 @@ const StatisticsPage = () => {
 
   useEffect(() => { loadLogs(); }, []);
 
-  const loadLogs = async () => {
-    try { setLoading(true); const data = await api.getLogs(100); setLogs(data.logs || []); }
+  const loadLogs = async (offset = 0) => {
+    try {
+      setLoading(true);
+      const data = await api.getLogs(pageSize, offset);
+      setLogs(data.items || []);
+      setPage(data.page || { limit: pageSize, offset, total: 0 });
+    }
     catch (err) {
       setError(err.response?.status === 401
         ? 'Stored prediction logs require operator access through the API.'
@@ -89,7 +96,6 @@ const StatisticsPage = () => {
             </span>
             {[
               { id: 'ALL', label: 'All Predictions' },
-              { id: 'face_recognition', label: 'Face Recognition' },
               { id: 'product_classification', label: 'Product CV' },
               { id: 'sentiment_analysis', label: 'Sentiment NLP' },
               { id: 'chatbot_intent', label: 'Chatbot' },
@@ -154,6 +160,23 @@ const StatisticsPage = () => {
             </tbody>
           </table>
         </div>
+        {!loading && page.total > page.limit && (
+          <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
+            <span>Showing {page.offset + 1}–{Math.min(page.offset + page.limit, page.total)} of {page.total}</span>
+            <div className="flex gap-2">
+              <button
+                onClick={() => loadLogs(Math.max(0, page.offset - page.limit))}
+                disabled={page.offset === 0}
+                className="px-3 py-1.5 rounded-lg bg-[var(--bg-input)] disabled:opacity-40"
+              >Previous</button>
+              <button
+                onClick={() => loadLogs(page.offset + page.limit)}
+                disabled={page.offset + page.limit >= page.total}
+                className="px-3 py-1.5 rounded-lg bg-[var(--bg-input)] disabled:opacity-40"
+              >Next</button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

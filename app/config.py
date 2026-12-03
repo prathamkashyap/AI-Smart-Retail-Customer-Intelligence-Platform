@@ -1,15 +1,27 @@
 import os
+from pathlib import Path
+from typing import Literal
+
 from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
     PROJECT_NAME: str = "AI-Powered Smart Retail & Customer Intelligence Platform"
-    VERSION: str = "1.0.0"
+    VERSION: str = "2.0.0-m1"
     API_KEY: SecretStr | None = None
     ENVIRONMENT: str = "development"
     DATABASE_URL: str = "sqlite:///./smart_retail.db"
     LOG_LEVEL: str = "INFO"
+    CORS_ORIGINS: str = "http://localhost:3000,http://localhost:5173"
+    AUTO_MIGRATE: bool = False
+    INFERENCE_MAX_CONCURRENCY: int = 2
+    INFERENCE_MAX_QUEUE: int = 4
+    INFERENCE_QUEUE_TIMEOUT_SECONDS: float = 0.25
+    INFERENCE_EXECUTION_TIMEOUT_SECONDS: float = 10.0
+    PUBLIC_INFERENCE_RATE_LIMIT: int = 30
+    PUBLIC_INFERENCE_RATE_WINDOW_SECONDS: int = 60
+    NLTK_DATA_DIR: str | None = None
 
     # Base directories
     BASE_DIR: str = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -34,6 +46,20 @@ class Settings(BaseSettings):
         # The formerly published key is shorter than the minimum.
         raw = value.get_secret_value() if isinstance(value, SecretStr) else value
         return value if raw and len(raw.strip()) >= 32 and raw.isascii() and raw == raw.strip() else None
+
+    @property
+    def cors_origins(self) -> list[str]:
+        return [origin.strip() for origin in self.CORS_ORIGINS.split(",") if origin.strip()]
+
+    @property
+    def model_paths(self) -> dict[str, Path]:
+        return {
+            "product_classifier": Path(self.PRODUCT_CLASSIFIER_PATH),
+            "sentiment_model": Path(self.SENTIMENT_MODEL_PATH),
+            "sentiment_vectorizer": Path(self.SENTIMENT_VECTORIZER_PATH),
+            "chatbot_model": Path(self.CHATBOT_MODEL_PATH),
+            "chatbot_vectorizer": Path(self.CHATBOT_VECTORIZER_PATH),
+        }
 
 
 settings = Settings()

@@ -23,8 +23,8 @@ const SentimentAnalysis = () => {
       setResult(data);
     } catch (err) {
       console.error('Sentiment error:', err);
-      const detail = err.response?.data?.detail;
-      setError(typeof detail === 'string' ? detail : 'Failed to analyze text sentiment.');
+      const message = err.response?.data?.message;
+      setError(typeof message === 'string' ? message : 'Failed to analyze text sentiment.');
     } finally { setLoading(false); }
   };
 

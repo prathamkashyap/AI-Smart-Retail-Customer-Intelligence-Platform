@@ -1,33 +1,49 @@
-import os
-import sys
 import io
+import os
+from pathlib import Path
 from secrets import token_hex
+import subprocess
+import sys
+import tempfile
 
+import cv2
+from fastapi.testclient import TestClient
+import numpy as np
+from PIL import Image
+from pydantic import SecretStr
 import pytest
+from sqlalchemy.orm import sessionmaker
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-import numpy as np
-import cv2
-from PIL import Image
-from fastapi.testclient import TestClient
-from pydantic import SecretStr
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
-
-from app.main import app
-from app.database import Base, get_db
-from app.pipeline import pipeline
 from app.config import settings
+from app.database import Base, configure_database, get_db
+from app.database_safety import artifact_snapshot, assert_artifacts_unchanged
+from app.main import app
+from app.pipeline import pipeline
 
 
 @pytest.fixture(scope="session")
-def test_engine(tmp_path_factory):
-    test_db = tmp_path_factory.mktemp("retail-db") / "test.db"
-    engine = create_engine(f"sqlite:///{test_db}", connect_args={"check_same_thread": False})
-    Base.metadata.create_all(bind=engine)
-    yield engine
-    engine.dispose()
+def test_engine():
+    snapshot = artifact_snapshot()
+    descriptor, database_path = tempfile.mkstemp(prefix="smart-retail-m1-pytest-", dir="/private/tmp")
+    os.close(descriptor)
+    url = f"sqlite:///{database_path}"
+    script = Path(__file__).resolve().parents[1] / "scripts" / "migrate.py"
+    completed = subprocess.run(
+        [sys.executable, str(script), "--database-url", url, "--disposable"],
+        cwd=Path(__file__).resolve().parents[1],
+        capture_output=True,
+        text=True,
+    )
+    assert completed.returncode == 0, completed.stderr
+    engine = configure_database(url)
+    try:
+        yield engine
+    finally:
+        engine.dispose()
+        assert_artifacts_unchanged(snapshot)
+        Path(database_path).unlink(missing_ok=True)
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -37,21 +53,24 @@ def setup_test_environment():
 
 @pytest.fixture
 def db_session(test_engine):
-    connection = test_engine.connect()
-    transaction = connection.begin()
-    with sessionmaker(bind=connection)() as session:
+    with sessionmaker(bind=test_engine)() as session:
+        for table in reversed(Base.metadata.sorted_tables):
+            session.execute(table.delete())
+        session.commit()
         yield session
-    transaction.rollback()
-    connection.close()
+        session.rollback()
+        for table in reversed(Base.metadata.sorted_tables):
+            session.execute(table.delete())
+        session.commit()
 
 
 @pytest.fixture
 def client(db_session, monkeypatch):
-    monkeypatch.setattr("app.main.init_db", lambda: None)
     monkeypatch.setattr(settings, "API_KEY", None)
-    monkeypatch.setitem(app.dependency_overrides, get_db, lambda: db_session)
+    app.dependency_overrides[get_db] = lambda: db_session
     with TestClient(app) as test_client:
         yield test_client
+    app.dependency_overrides.clear()
 
 
 @pytest.fixture
@@ -63,15 +82,9 @@ def operator_headers(client, monkeypatch):
 
 @pytest.fixture
 def sample_image_bytes():
-    """Generates synthetic test image bytes (224x224 RGB)."""
     img_np = np.zeros((224, 224, 3), dtype=np.uint8)
-    # Draw face shape for detection test
     cv2.circle(img_np, (112, 112), 60, (255, 200, 180), -1)
-    cv2.circle(img_np, (90, 95), 10, (50, 50, 50), -1)
-    cv2.circle(img_np, (134, 95), 10, (50, 50, 50), -1)
-    cv2.ellipse(img_np, (112, 145), (25, 10), 0, 0, 180, (50, 50, 50), 3)
-
     img_pil = Image.fromarray(img_np)
-    buf = io.BytesIO()
-    img_pil.save(buf, format="JPEG")
-    return buf.getvalue()
+    buffer = io.BytesIO()
+    img_pil.save(buffer, format="JPEG")
+    return buffer.getvalue()

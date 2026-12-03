@@ -28,8 +28,8 @@ const ProductClassification = () => {
       setResult(data);
     } catch (err) {
       console.error('Product classification error:', err);
-      const detail = err.response?.data?.detail;
-      setError(typeof detail === 'string' ? detail : 'Failed to classify product image.');
+      const message = err.response?.data?.message;
+      setError(typeof message === 'string' ? message : 'Failed to classify product image.');
     } finally {
       setLoading(false);
     }

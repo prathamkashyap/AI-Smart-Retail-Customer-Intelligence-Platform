@@ -1,6 +1,7 @@
 import axios from 'axios';
 
-const API_BASE_URL = import.meta.env.DEV ? '/api' : (import.meta.env.VITE_API_URL || '/api');
+const API_ROOT = import.meta.env.VITE_API_URL || '';
+const API_BASE_URL = `${API_ROOT}/api/v1`;
 
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
@@ -13,8 +14,8 @@ export const api = {
     return res.data;
   },
 
-  getLogs: async (limit = 50) => {
-    const res = await apiClient.get(`/dashboard/logs?limit=${limit}`);
+  getLogs: async (limit = 50, offset = 0) => {
+    const res = await apiClient.get('/dashboard/logs', { params: { limit, offset } });
     return res.data;
   },
 

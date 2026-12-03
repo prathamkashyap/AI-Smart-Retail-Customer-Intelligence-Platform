@@ -18,7 +18,8 @@ Use Python 3.11 or 3.12 and Node.js 20.19+ or 22.12+ within a supported Node rel
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+python scripts/migrate.py --database-url sqlite:////absolute/path/to/retail-dev.db
+DATABASE_URL=sqlite:////absolute/path/to/retail-dev.db python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
 In another terminal, run:
@@ -31,9 +32,9 @@ npm run dev
 
 Vite development requests use the local proxy. The checked-in production environment points at the hosted API. Use `VITE_API_URL=/api npm run build` for a local production preview. Keep all operator credentials out of `VITE_*` variables and frontend files. [Local UI](http://localhost:3000) · [Local API documentation](http://127.0.0.1:8000/docs)
 
-The app uses bundled NLTK resources without downloading on startup. NLTK can reject a group-writable data tree. Use an owner-controlled checkout or point `NLTK_DATA` at an owner-controlled copy of `data/nltk_data` for the original preprocessing. In the absence of trusted WordNet data, the service uses tokens without lemmatization and logs the degraded mode.
+The app uses three hash-verified, bundled NLTK archives without downloading on startup. By default they are copied into an owner-only local cache; `NLTK_DATA_DIR` may instead point to an owner-only pre-provisioned directory containing the documented archives. The group-writable repository tree is never used as an NLTK runtime path.
 
-The optional server-only `API_KEY` enables operator access. Set a freshly generated value in the backend environment or an ignored local `.env`. `openssl rand -hex 32` generates a suitable key. Privileged routes return HTTP 401 when there is no valid key. A new local SQLite file is created when needed. An existing local SQLite file retains its records.
+The optional server-only `API_KEY` enables operator access. Set a freshly generated value in the backend environment or an ignored local `.env`. `openssl rand -hex 32` generates a suitable key. Privileged routes return HTTP 401 when there is no valid key. Application startup never mutates the schema: migrate an explicit, known database first.
 
 ### Docker Compose
 
@@ -44,7 +45,8 @@ docker compose up --build
 Compose binds the API to loopback port 8000 and the frontend to loopback port 3000. It uses a separate named volume for the API database. Stop the stack with `docker compose down` to retain the volume. To create isolated synthetic data outside Compose, use an unused path.
 
 ```sh
-ENVIRONMENT=development DATABASE_URL=sqlite:///./demo.sqlite python scripts/seed_database.py --demo
+python scripts/migrate.py --database-url sqlite:////absolute/path/to/demo.sqlite
+ENVIRONMENT=development DATABASE_URL=sqlite:////absolute/path/to/demo.sqlite python scripts/seed_database.py --demo
 ```
 
 The seeder requires an empty development database. The shipped model artifacts already support the demos. Use only the trusted artifacts shipped by the repository or produced locally by `scripts/train_all_models.py`.
@@ -53,10 +55,11 @@ The seeder requires an empty development database. The shipped model artifacts a
 
 | Route | Access |
 | --- | --- |
-| `GET /health` | Public liveness and per-component artifact availability. `Degraded` with HTTP 200 signals incomplete artifact loading. |
+| `GET /health`, `GET /ready`, `GET /live` | Public model/schema health, deployment readiness, and process liveness. |
 | `POST /classify-product` | Public experimental classification, one multipart `file`, at most 5 MiB and 12 megapixels. A missing or failing classifier returns HTTP 503. |
 | `POST /analyze-sentiment` | Public demo, `text` up to 4,000 characters. |
 | `POST /chatbot` | Public fictional-store FAQ, `message` up to 2,000 characters. |
+| `POST /customers`, `POST /customers/{code}/check-ins` | Operator-only voluntary customer-code registration and idempotent loyalty check-ins. |
 | `GET /dashboard/{stats,visits,reviews,logs}` | Requires the server-side operator key via `X-API-Key`. |
 | `POST /register-customer`, `POST /recognize-face` | Retired in M0. Both return HTTP 410. |
 
@@ -72,6 +75,8 @@ docker compose config --quiet
 ```
 
 See the [baseline audit](docs/audit/baseline-audit.md), [risk register](docs/audit/risk-register.md), [V2 architecture](docs/architecture-v2.md), [roadmap](docs/roadmap-v2.md), and [acceptance criteria](docs/acceptance-criteria.md). Review the [deployment and key rotation checklist](docs/audit/risk-register.md#deployment-and-key-rotation) before exposing this revision publicly.
+
+M1 references: [migration guide](docs/database/migrations.md), [API contracts](docs/api/contracts.md), and [deployment checklist](docs/security/deployment-checklist.md).
 
 ## Author
 

@@ -1,4 +1,3 @@
-import os
 import re
 import logging
 from typing import List, Dict, Any, Tuple, Optional
@@ -8,11 +7,13 @@ from nltk.stem import WordNetLemmatizer
 from nltk.tokenize import word_tokenize
 
 from app.config import settings
+from app.nltk_data import configure_nltk_data
 
 logger = logging.getLogger("nlp_service")
 
-# Use the vendored corpora for predictable local and container startup.
-nltk.data.path.insert(0, os.path.join(settings.DATA_DIR, "nltk_data"))
+# Provision three verified vendored archives in a private local cache. The
+# repository checkout is intentionally not trusted as an NLTK runtime path.
+configure_nltk_data()
 
 class NLPService:
 

@@ -29,7 +29,7 @@ const Sidebar = ({ activeTab, setActiveTab }) => {
           </div>
           <div>
             <h1 className="font-bold text-lg text-[var(--text-primary)] tracking-tight leading-none">SmartRetail</h1>
-            <span className="text-xs text-indigo-400 font-medium">AI Intelligence v1.0</span>
+            <span className="text-xs text-indigo-400 font-medium">AI Intelligence v2.0</span>
           </div>
         </div>
 

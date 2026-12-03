@@ -6,7 +6,7 @@ import sys
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from app.database import init_db, SessionLocal, Customer, CustomerVisit, Review, ChatLog, PredictionLog
+from app.database import Customer, CustomerVisit, Review, ChatLog, PredictionLog, new_session, schema_revision
 
 
 from app.config import settings
@@ -15,8 +15,9 @@ from app.config import settings
 def seed():
     if settings.ENVIRONMENT != "development":
         raise SystemExit("Demo seeding requires ENVIRONMENT=development.")
-    init_db()
-    with SessionLocal.begin() as db:
+    if schema_revision() != "20261201_01":
+        raise SystemExit("Database is not migrated. Run scripts/migrate.py with an explicit database URL first.")
+    with new_session() as db, db.begin():
         tables = (CustomerVisit, Customer, Review, ChatLog, PredictionLog)
         if any(db.query(table.id).first() is not None for table in tables):
             raise SystemExit("Database already contains records. Use a separate, empty demo database.")
