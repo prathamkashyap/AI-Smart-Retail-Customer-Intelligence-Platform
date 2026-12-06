@@ -14,8 +14,10 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    Numeric,
     String,
     Text,
+    UniqueConstraint,
     create_engine,
     event,
     inspect,
@@ -151,6 +153,57 @@ class PredictionLog(Base):
     confidence = Column(Float, nullable=False)
     model_component = Column(String(50), nullable=True)
     created_at = Column(DateTime(timezone=True), nullable=False, default=utc_now)
+
+
+class RetailTransaction(Base):
+    """One row per UCI Online Retail II source line.
+
+    UCI Online Retail II (UK online retailer, wholesale-heavy) — CC BY 4.0.
+    Grain: (invoice_no, stock_code, row_index); row_index preserves genuine
+    duplicate source lines. invoice_ts is naive Europe/London local time.
+    Revenue here is nominal GBP line totals — it is NOT profit.
+    """
+
+    __tablename__ = "retail_transactions"
+    __table_args__ = (
+        CheckConstraint("doc_type IN ('sale', 'return', 'adjustment')", name="ck_retail_txn_doc_type"),
+        CheckConstraint("quantity != 0", name="ck_retail_txn_quantity"),
+        UniqueConstraint("invoice_no", "stock_code", "row_index", name="uq_retail_txn_natural"),
+        Index("ix_retail_txn_invoice_ts", "invoice_ts"),
+        Index("ix_retail_txn_stock_code", "stock_code"),
+        Index("ix_retail_txn_customer", "customer_id"),
+    )
+
+    id = Column(Integer, primary_key=True)
+    invoice_no = Column(String(20), nullable=False)
+    stock_code = Column(String(50), nullable=False)
+    row_index = Column(Integer, nullable=False)
+    description = Column(Text, nullable=True)
+    quantity = Column(Integer, nullable=False)
+    unit_price = Column(Numeric(12, 2), nullable=False)
+    line_amount = Column(Numeric(14, 2), nullable=False)
+    invoice_ts = Column(DateTime, nullable=False)
+    customer_id = Column(String(20), nullable=True)
+    country = Column(String(100), nullable=True)
+    doc_type = Column(String(10), nullable=False, default="sale")
+    source = Column(String(30), nullable=False, default="uci_online_retail_ii")
+
+
+class RetailProduct(Base):
+    __tablename__ = "retail_products"
+
+    stock_code = Column(String(50), primary_key=True)
+    description = Column(Text, nullable=True)
+    n_lines = Column(Integer, nullable=False, default=0)
+
+
+class RetailCustomer(Base):
+    __tablename__ = "retail_customers"
+
+    customer_id = Column(String(20), primary_key=True)
+    first_invoice_ts = Column(DateTime, nullable=True)
+    last_invoice_ts = Column(DateTime, nullable=True)
+    n_invoices = Column(Integer, nullable=False, default=0)
 
 
 def canonical_payload_hash(payload: dict[str, Any]) -> str:

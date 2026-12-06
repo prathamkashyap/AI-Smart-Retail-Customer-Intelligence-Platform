@@ -59,7 +59,7 @@ def test_fresh_migration_is_repeatable_and_preserves_runtime_artifacts():
         assert _migrate(url).returncode == 0
         engine = create_engine(url)
         with engine.connect() as connection:
-            assert connection.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == "20261201_01"
+            assert connection.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == "20261206_02"
         engine.dispose()
     finally:
         path.unlink(missing_ok=True)
