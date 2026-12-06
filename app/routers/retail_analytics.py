@@ -157,6 +157,24 @@ def countries(db: Session = Depends(get_db)) -> CountriesResponse:
                     orders=int(r.orders or 0), lines=int(r.lines)) for r in rows])
 
 
+class RfmResponse(ApiModel):
+    dataset: str = "UCI Online Retail II (UK online retailer, wholesale-heavy)"
+    note: str = "Revenue is nominal GBP, not profit. Aggregates only — no customer-level rows."
+    meta: dict
+    quintile_segments: dict
+    kmeans: dict
+
+
+@router.get("/rfm-segmentation", response_model=RfmResponse)
+def rfm_segmentation(db: Session = Depends(get_db)) -> RfmResponse:
+    from app.services import retail_segmentation as seg
+    df, meta = seg.compute_rfm(db)
+    return RfmResponse(
+        meta=meta,
+        quintile_segments=seg.rfm_quintile_segments(df),
+        kmeans=seg.kmeans_comparison(df))
+
+
 @router.get("/repeat-customer-rate", response_model=RepeatCustomerRateResponse)
 def repeat_customer_rate(db: Session = Depends(get_db)) -> RepeatCustomerRateResponse:
     total = db.scalar(select(func.count()).select_from(RetailTransaction)) or 0
