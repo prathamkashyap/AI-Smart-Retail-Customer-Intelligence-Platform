@@ -4,7 +4,7 @@ An experimental retail intelligence application built with FastAPI, SQLAlchemy, 
 
 | Demo | Current implementation |
 | --- | --- |
-| Product classification | Logistic regression over HSV histograms and grayscale spatial features, trained on 250 synthetic patterns across five labels. Its probabilities are uncalibrated. |
+| Product classification and visual search | Frozen ImageNet-pretrained MobileNetV2 backbone exported to ONNX, served via `onnxruntime` with a checksum-verified catalog index and a linear head trained on the Amazon Berkeley Objects (ABO, CC BY 4.0) dataset. Artifacts live outside Git under `app/models/`; without them the routes return HTTP 503 rather than use any synthetic fallback. |
 | Review sentiment | TF-IDF and logistic regression trained on 26 authored examples, with a lexicon fallback. |
 | Store FAQ | Phrase and keyword rules, with a TF-IDF intent classifier trained on the patterns in `data/intents.json`. The answers describe a fictional store. |
 
@@ -49,14 +49,17 @@ python scripts/migrate.py --database-url sqlite:////absolute/path/to/demo.sqlite
 ENVIRONMENT=development DATABASE_URL=sqlite:////absolute/path/to/demo.sqlite python scripts/seed_database.py --demo
 ```
 
-The seeder requires an empty development database. The shipped model artifacts already support the demos. Use only the trusted artifacts shipped by the repository or produced locally by `scripts/train_all_models.py`.
+The seeder requires an empty development database. The shipped sentiment and FAQ
+artifacts support their demonstrations. Product vision requires the separately
+documented, checksum-verified M2 artifacts; never substitute the retired
+synthetic classifier.
 
 ## API
 
 | Route | Access |
 | --- | --- |
 | `GET /health`, `GET /ready`, `GET /live` | Public model/schema health, deployment readiness, and process liveness. |
-| `POST /classify-product` | Public experimental classification, one multipart `file`, at most 5 MiB and 12 megapixels. A missing or failing classifier returns HTTP 503. |
+| `POST /classify-product`, `POST /visual-search` | Public genuine product classification and catalog retrieval, one decoded multipart `file`, at most 5 MiB and 12 megapixels. Both return explicit HTTP 503 until the verified M2 ONNX/catalog artifacts are provisioned via the `VISION_*` environment variables. |
 | `POST /analyze-sentiment` | Public demo, `text` up to 4,000 characters. |
 | `POST /chatbot` | Public fictional-store FAQ, `message` up to 2,000 characters. |
 | `POST /customers`, `POST /customers/{code}/check-ins` | Operator-only voluntary customer-code registration and idempotent loyalty check-ins. |
@@ -77,6 +80,10 @@ docker compose config --quiet
 See the [baseline audit](docs/audit/baseline-audit.md), [risk register](docs/audit/risk-register.md), [V2 architecture](docs/architecture-v2.md), [roadmap](docs/roadmap-v2.md), and [acceptance criteria](docs/acceptance-criteria.md). Review the [deployment and key rotation checklist](docs/audit/risk-register.md#deployment-and-key-rotation) before exposing this revision publicly.
 
 M1 references: [migration guide](docs/database/migrations.md), [API contracts](docs/api/contracts.md), and [deployment checklist](docs/security/deployment-checklist.md).
+
+M2 references: [initial audit](docs/milestones/m2-audit.md), [genuine vision contract and measured results](docs/models/vision-m2.md), and [browser smoke setup](docs/testing/browser-smoke.md).
+
+Measured M2 results (ABO test split, group-disjoint; details and caveats in `docs/models/vision-m2.md`): MobileNetV2-head test accuracy 0.977, macro-F1 0.855 (HSV+logreg baseline macro-F1 0.474); visual-search Recall@1/@5/@10 0.143/0.238/0.281 against the shipped 36k-image catalog; out-of-scope rejection 80.1% at a threshold keeping 93.2% of known items. Latency (Apple Silicon, not Render): model-only p50 17.8 ms; end-to-end p50 26.6 ms.
 
 ## Licensing and Third-Party Notices
 

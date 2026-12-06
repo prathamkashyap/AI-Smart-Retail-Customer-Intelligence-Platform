@@ -28,6 +28,12 @@ export const api = {
     });
     return res.data;
   },
+  searchProducts: async (imageFile, limit = 5) => {
+    const formData = new FormData();
+    formData.append('file', imageFile);
+    const res = await apiClient.post('/visual-search', formData, { params: { limit } });
+    return res.data;
+  },
 
   // NLP & Sentiment
   analyzeSentiment: async (text) => {

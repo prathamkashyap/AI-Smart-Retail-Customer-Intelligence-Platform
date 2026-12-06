@@ -32,9 +32,28 @@ class PreprocessingMeta(ApiModel):
 
 
 class ProductClassificationResponse(ApiModel):
-    category: str
-    confidence: float = Field(ge=0, le=1)
+    category: str | None
+    confidence: float | None = Field(default=None, ge=0, le=1)
     all_probabilities: dict[str, float]
+    preprocessing: PreprocessingMeta
+    rejected: bool
+    rejection_threshold: float = Field(ge=0, le=1)
+    model_version: str
+
+
+class VisualSearchMatch(ApiModel):
+    item_id: str
+    title: str
+    category: str | None = None
+    image_id: str | None = None
+    similarity: float = Field(ge=-1, le=1)
+
+
+class VisualSearchResponse(ApiModel):
+    model_version: str
+    no_match: bool
+    minimum_similarity: float = Field(ge=-1, le=1)
+    results: list[VisualSearchMatch]
     preprocessing: PreprocessingMeta
 
 

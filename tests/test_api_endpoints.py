@@ -6,7 +6,7 @@ from PIL import Image
 
 from app.config import Settings, settings
 from app.database import ChatLog, Customer, CustomerVisit, PredictionLog, Review
-from app.pipeline import pipeline
+from app.services.product_vision_service import product_vision_service
 from app.request_limits import BODY_LIMITS, MAX_IMAGE_BYTES
 from app.routers import dashboard
 
@@ -21,36 +21,25 @@ def test_root_endpoint(client):
 def test_health_endpoint(client):
     response = client.get("/health")
     assert response.status_code == 200
-    assert response.json()["status"] == "Healthy"
-    assert response.json()["models_loaded"] is True
-    assert all(response.json()["components"].values())
+    assert response.json()["status"] == "Degraded"
+    assert response.json()["models_loaded"] is False
+    assert response.json()["components"]["product_vision"] is False
 
 
-def test_missing_artifact_degrades_health_and_product_returns_503(client, sample_image_bytes, monkeypatch, tmp_path):
-    monkeypatch.setattr(settings, "PRODUCT_CLASSIFIER_PATH", str(tmp_path / "missing.pkl"))
-    with monkeypatch.context() as patch:
-        patch.setattr(pipeline, "product_classifier_model", None)
-        patch.setattr(pipeline, "_is_initialized", False)
-        pipeline.initialize()
-        data = client.get("/health").json()
-        assert data["status"] == "Degraded"
-        assert data["models_loaded"] is False
-        assert data["components"]["product_classifier"] is False
-        assert data["components"]["sentiment_model"] is True
-        response = client.post("/classify-product", files={"file": ("test.jpg", sample_image_bytes, "image/jpeg")})
-        assert response.status_code == 503
-
-
-def test_product_model_error_returns_503(client, sample_image_bytes, monkeypatch, db_session):
-    class BrokenClassifier:
-        def predict_proba(self, features):
-            raise ValueError("incompatible artifact")
-
-    monkeypatch.setattr(pipeline, "product_classifier_model", BrokenClassifier())
+def test_missing_genuine_artifacts_degrade_health_and_product_returns_503(client, sample_image_bytes):
+    data = client.get("/health").json()
+    assert data["status"] == "Degraded"
+    assert data["models_loaded"] is False
+    assert data["components"]["product_vision"] is False
     response = client.post("/classify-product", files={"file": ("test.jpg", sample_image_bytes, "image/jpeg")})
     assert response.status_code == 503
-    assert response.json()["code"] == "dependency_unavailable"
-    assert response.json()["message"] == "Product classifier unavailable."
+    assert response.json()["code"] == "vision_model_unavailable"
+
+
+def test_product_model_unavailable_does_not_persist(client, sample_image_bytes, db_session):
+    response = client.post("/classify-product", files={"file": ("test.jpg", sample_image_bytes, "image/jpeg")})
+    assert response.status_code == 503
+    assert response.json()["code"] == "vision_model_unavailable"
     assert db_session.query(PredictionLog).count() == 0
 
 
@@ -71,12 +60,29 @@ def test_chatbot_public_demo(client, db_session):
     assert db_session.query(PredictionLog).count() == 0
 
 
-def test_classify_product_public_demo(client, sample_image_bytes, db_session):
+def test_classify_product_public_demo_is_explicitly_unavailable_without_real_bundle(client, sample_image_bytes, db_session):
     response = client.post("/classify-product", files={"file": ("test.jpg", sample_image_bytes, "image/jpeg")})
-    assert response.status_code == 200
-    data = response.json()
-    assert data["confidence"] == data["all_probabilities"][data["category"]]
-    assert "preprocessing" in data
+    assert response.status_code == 503
+    assert db_session.query(PredictionLog).count() == 0
+
+
+def test_genuine_product_contract_uses_service_results_without_anonymous_persistence(client, sample_image_bytes, monkeypatch, db_session):
+    preprocessing = {"original_size": [224, 224, 3], "resized_size": [224, 224, 3], "has_blur": False, "edge_pixels": 0}
+    monkeypatch.setattr(product_vision_service, "classify", lambda _image: {
+        "category": None, "confidence": 0.42, "all_probabilities": {"SOFA": 0.42, "LAMP": 0.58},
+        "preprocessing": preprocessing, "rejected": True, "rejection_threshold": 0.55,
+        "model_version": "torchvision/mobilenet_v3_small:IMAGENET1K_V1",
+    })
+    monkeypatch.setattr(product_vision_service, "search", lambda _image, *, limit: {
+        "model_version": "torchvision/mobilenet_v3_small:IMAGENET1K_V1", "no_match": False,
+        "minimum_similarity": 0.65, "preprocessing": preprocessing,
+        "results": [{"item_id": "ABO-1", "title": "Synthetic test response only", "category": "SOFA", "image_id": "IMG-1", "similarity": 0.9}][:limit],
+    })
+    classified = client.post("/api/v1/classify-product", files={"file": ("test.bin", sample_image_bytes, "application/octet-stream")})
+    searched = client.post("/api/v1/visual-search?limit=1", files={"file": ("test.bin", sample_image_bytes, "application/octet-stream")})
+    assert classified.status_code == 200
+    assert classified.json()["rejected"] is True and classified.json()["category"] is None
+    assert searched.status_code == 200 and searched.json()["results"][0]["similarity"] == 0.9
     assert db_session.query(PredictionLog).count() == 0
 
 

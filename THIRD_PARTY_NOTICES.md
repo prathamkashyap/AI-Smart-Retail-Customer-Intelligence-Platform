@@ -151,6 +151,13 @@ Dependencies are installed from PyPI (`requirements.txt`) and npm (`frontend/pac
 
 > Note: `psycopg` is licensed under `LGPL-3.0-only`. Transitive PyPI and npm packages carry their own upstream licenses and should be audited in M6/M7 before distributing binary/container bundles.
 
+### 1.4 Amazon Berkeley Objects (ABO) Dataset — CC BY 4.0
+
+- **Origin:** Amazon.com catalog data; dataset by Maxime Duval, Anna Rohrbach, David Mahendran, Michael Gleave, Manuel Del Verme, Jose M. Alvarez, Vincent Casser, Amélie Royer, Eric Eising, Morteza Ziyadi, Martin Bauza, Peter H. Chen, Ehsan Aksoy, Mikhail Sirotenko, and others (Amazon Berkeley Objects, NeurIPS 2023 D&B track).
+- **License:** Creative Commons Attribution 4.0 International (CC BY 4.0) — https://creativecommons.org/licenses/by/4.0/
+- **Use in this project:** Product catalog titles, categories, and catalog imagery powering `/api/v1/classify-product` and `/api/v1/visual-search` results. Attribution is displayed alongside results in the product UI. The dataset archives (`abo-listings.tar`, `abo-images-small.tar`) and all derived artifacts are stored outside Git.
+- **Training weights:** `torchvision` MobileNetV2/V3-Small `IMAGENET1K_V1` checkpoints (torchvision BSD-3-Clause; ImageNet weight terms are non-commercial research — verify before commercial deployment).
+
 ---
 
 ## 2. Flagged / Uncertain Components (Excluded From Public Redistribution)

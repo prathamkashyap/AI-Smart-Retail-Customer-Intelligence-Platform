@@ -8,9 +8,11 @@ from app.errors import error_payload
 MAX_IMAGE_BYTES = 5 * 1024 * 1024
 BODY_LIMITS = {
     "/api/v1/classify-product": MAX_IMAGE_BYTES + 64 * 1024,
+    "/api/v1/visual-search": MAX_IMAGE_BYTES + 64 * 1024,
     "/api/v1/analyze-sentiment": 64 * 1024,
     "/api/v1/chatbot": 64 * 1024,
     "/classify-product": MAX_IMAGE_BYTES + 64 * 1024,
+    "/visual-search": MAX_IMAGE_BYTES + 64 * 1024,
     "/analyze-sentiment": 64 * 1024,
     "/chatbot": 64 * 1024,
 }
