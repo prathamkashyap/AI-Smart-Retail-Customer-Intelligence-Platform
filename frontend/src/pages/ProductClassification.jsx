@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { PackageSearch, Upload, Layers, Eye, RefreshCw, CheckCircle2 } from 'lucide-react';
+import { PackageSearch, Upload, Layers, RefreshCw } from 'lucide-react';
 import { api } from '../services/api';
 
 const ProductClassification = () => {
@@ -28,7 +28,8 @@ const ProductClassification = () => {
       setResult(data);
     } catch (err) {
       console.error('Product classification error:', err);
-      setError(err.response?.data?.detail || 'Failed to classify product image.');
+      const message = err.response?.data?.message;
+      setError(typeof message === 'string' ? message : 'Failed to classify product image.');
     } finally {
       setLoading(false);
     }
@@ -40,7 +41,7 @@ const ProductClassification = () => {
       <div className="p-6 rounded-2xl glass-panel bg-gradient-to-r from-purple-900/40 via-indigo-900/20 to-[var(--bg-primary)]">
         <h2 className="text-xl font-bold text-[var(--text-primary)] flex items-center gap-2">
           <PackageSearch className="w-6 h-6 text-purple-400" />
-          MobileNetV2 Product Classification & Feature Extraction
+          Experimental Product Classifier
         </h2>
         <p className="text-xs text-[var(--text-secondary)] mt-1 max-w-2xl">
           Classifies retail product images into 5 core categories: Shoes, Clothes, Electronics, Groceries, Bags with OpenCV preprocessing inspection.
@@ -54,8 +55,8 @@ const ProductClassification = () => {
 
           <label className="border-2 border-dashed border-[var(--border-color)] hover:border-purple-500 rounded-2xl p-8 flex flex-col items-center justify-center cursor-pointer transition bg-[var(--bg-input)]/30 hover:bg-[var(--bg-input)]/60">
             <Upload className="w-10 h-10 text-purple-400 mb-3" />
-            <span className="text-sm font-semibold text-[var(--text-primary)]">Click or drag product image here</span>
-            <span className="text-xs text-[var(--text-secondary)] mt-1">Supports Shoes, Clothes, Electronics, Groceries, Bags</span>
+            <span className="text-sm font-semibold text-[var(--text-primary)]">Choose a product image</span>
+            <span className="text-xs text-[var(--text-secondary)] mt-1">Up to 5 MiB and 12 megapixels</span>
             <input type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
           </label>
 

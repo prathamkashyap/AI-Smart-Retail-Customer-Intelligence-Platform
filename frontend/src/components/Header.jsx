@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldCheck, Sun, Moon } from 'lucide-react';
+import { Sun, Moon } from 'lucide-react';
 
 const Header = ({ title, subtitle, darkMode, setDarkMode }) => {
   return (
@@ -19,17 +19,6 @@ const Header = ({ title, subtitle, darkMode, setDarkMode }) => {
           {darkMode ? <Sun className="w-4.5 h-4.5 text-amber-400" /> : <Moon className="w-4.5 h-4.5 text-indigo-400" />}
         </button>
 
-        {/* API Status Badge */}
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-medium">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          FastAPI Gateway Online
-        </div>
-
-        {/* API Key Security Indicator */}
-        <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 text-xs font-medium">
-          <ShieldCheck className="w-4 h-4 text-indigo-400" />
-          X-API-Key Protected
-        </div>
       </div>
     </header>
   );

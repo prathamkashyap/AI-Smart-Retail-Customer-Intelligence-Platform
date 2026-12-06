@@ -1,40 +1,36 @@
-import os
 import re
-import string
 import logging
 from typing import List, Dict, Any, Tuple, Optional
 import nltk
-from nltk.corpus import stopwords
+from nltk.corpus import stopwords, wordnet
 from nltk.stem import WordNetLemmatizer
 from nltk.tokenize import word_tokenize
 
 from app.config import settings
+from app.nltk_data import configure_nltk_data
 
 logger = logging.getLogger("nlp_service")
 
-# Set NLTK data directory inside workspace to avoid home directory permission issues
-nltk_data_dir = os.path.join(settings.BASE_DIR, "data", "nltk_data")
-os.makedirs(nltk_data_dir, exist_ok=True)
-nltk.data.path.append(nltk_data_dir)
-
-# Download NLTK datasets into workspace data dir
-for resource in ["stopwords", "punkt", "wordnet", "punkt_tab"]:
-    try:
-        nltk.download(resource, download_dir=nltk_data_dir, quiet=True)
-    except Exception as e:
-        logger.warning(f"Could not download NLTK resource {resource}: {e}")
-
+# Provision three verified vendored archives in a private local cache. The
+# repository checkout is intentionally not trusted as an NLTK runtime path.
+configure_nltk_data()
 
 class NLPService:
 
     def __init__(self):
         try:
             self.stop_words = set(stopwords.words("english"))
-        except Exception:
+        except LookupError:
             self.stop_words = {
                 "the", "a", "an", "is", "are", "was", "were", "and", "or", "but", "in", "on", "at", "to", "for"
             }
-        self.lemmatizer = WordNetLemmatizer()
+        try:
+            wordnet.ensure_loaded()
+        except LookupError:
+            logger.warning("WordNet is unavailable from a trusted NLTK data directory. Using tokens without lemmatization.")
+            self.lemmatizer = None
+        else:
+            self.lemmatizer = WordNetLemmatizer()
 
     def preprocess_text(self, text: str) -> Dict[str, Any]:
         """
@@ -69,7 +65,7 @@ class NLPService:
         for tok in raw_tokens:
             tok = tok.strip()
             if tok and tok not in self.stop_words and len(tok) > 1:
-                lemmatized = self.lemmatizer.lemmatize(tok)
+                lemmatized = self.lemmatizer.lemmatize(tok) if self.lemmatizer else tok
                 tokens.append(lemmatized)
 
         clean_str = " ".join(tokens)

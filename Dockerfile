@@ -2,23 +2,12 @@ FROM python:3.11-slim
 
 WORKDIR /app
 
-# Install only essential packages
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential \
-    curl \
- && rm -rf /var/lib/apt/lists/*
-
 # Install Python dependencies
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy project
-COPY . .
-
-# Download Haar Cascade if not committed
-RUN mkdir -p data && \
-    curl -sSL -o data/haarcascade_frontalface_default.xml \
-    https://raw.githubusercontent.com/opencv/opencv/master/data/haarcascade_frontalface_default.xml
+COPY app ./app
+COPY --chmod=u=rwX,go=rX data ./data
 
 EXPOSE 8000
 

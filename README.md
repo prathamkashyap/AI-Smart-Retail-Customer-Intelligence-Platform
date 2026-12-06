@@ -1,248 +1,87 @@
-# AI-Powered Smart Retail & Customer Intelligence Platform
+# AI Smart Retail & Customer Intelligence Platform
 
-An enterprise-grade, end-to-end Smart Retail platform integrating **Computer Vision (OpenCV + MobileNetV2 + Facial Recognition)**, **Natural Language Processing (TF-IDF + Logistic Regression Sentiment Analysis)**, **Hybrid FAQ Support Chatbot**, **FastAPI REST API Gateway**, **SQLite/PostgreSQL ORM**, and a modern **React + Vite + TailwindCSS Dashboard**.
+An experimental retail intelligence application built with FastAPI, SQLAlchemy, OpenCV, scikit-learn, NLTK, and React. The V2 upgrade starts with a baseline audit and safety fixes. The current models are small demonstrations with no held-out retail benchmark.
 
-## 🚀 Live Demo
+| Demo | Current implementation |
+| --- | --- |
+| Product classification | Logistic regression over HSV histograms and grayscale spatial features, trained on 250 synthetic patterns across five labels. Its probabilities are uncalibrated. |
+| Review sentiment | TF-IDF and logistic regression trained on 26 authored examples, with a lexicon fallback. |
+| Store FAQ | Phrase and keyword rules, with a TF-IDF intent classifier trained on the patterns in `data/intents.json`. The answers describe a fictional store. |
 
-- **Frontend:** https://ai-smart-retail-customer-intelligence.vercel.app/
-- **Backend API:** https://ai-smart-retail-customer-intelligence.onrender.com
-- **Swagger Documentation:** https://ai-smart-retail-customer-intelligence.onrender.com/docs
+Customer biometric enrollment and identification are disabled. The browser supports anonymous inference without storing submissions in the application database. Stored analytics and inference logging are operator functions.
 
----
+## Run locally
 
-## 🏗️ System Architecture
+Use Python 3.11 or 3.12 and Node.js 20.19+ or 22.12+ within a supported Node release. From the repository root, run the API on loopback.
 
-```mermaid
-graph TD
-    Client["Client Dashboard / Postman / Webcam"] -->|HTTP REST + X-API-Key| Gateway["FastAPI Gateway (/app/main.py)"]
-
-    subgraph Backend Pipeline
-        Gateway --> Auth["API Key Middleware"]
-        Gateway --> Singleton["Shared Singleton Loader (/app/pipeline.py)"]
-        
-        Singleton --> CVService["Computer Vision Service (/app/services/cv_service.py)"]
-        Singleton --> NLPService["NLP Service (/app/services/nlp_service.py)"]
-        Singleton --> ChatbotService["Chatbot Service (/app/services/chatbot_service.py)"]
-        
-        CVService -->|Face Detection & Encoding| FaceDB[("face_db.pkl")]
-        CVService -->|Product Classification| ProductModel[("product_classifier.pkl")]
-        
-        NLPService -->|Sentiment Analysis| SentimentModel[("sentiment_model.pkl")]
-        ChatbotService -->|Rule Engine + ML Intent| IntentModel[("chatbot_model.pkl")]
-    end
-
-    subgraph Data Store
-        Gateway --> Database[("SQLite / PostgreSQL (smart_retail.db)")]
-    end
+```sh
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python scripts/migrate.py --database-url sqlite:////absolute/path/to/retail-dev.db
+DATABASE_URL=sqlite:////absolute/path/to/retail-dev.db python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
----
+In another terminal, run:
 
-## 🛠 Tech Stack
-
-![Python](https://img.shields.io/badge/Python-3.11-blue)
-![FastAPI](https://img.shields.io/badge/FastAPI-0.100-green)
-![React](https://img.shields.io/badge/React-18-blue)
-![Vite](https://img.shields.io/badge/Vite-5-purple)
-![Docker](https://img.shields.io/badge/Docker-Containerized-blue)
-![GitHub Actions](https://img.shields.io/badge/CI/CD-GitHub_Actions-success)
-![Render](https://img.shields.io/badge/Backend-Render-success)
-![Vercel](https://img.shields.io/badge/Frontend-Vercel-black)
-
----
-
-## ☁️ Deployment
-
-Backend: Render
-
-Frontend: Vercel
-
-CI/CD: GitHub Actions
-
-Containerization: Docker
-
----
-
-## 📁 1. Complete Repository Folder Tree
-
-```
-AI-Smart-Retail-Customer-Intelligence-Platform/
-├── app/
-│   ├── main.py                    
-│   ├── config.py                  
-│   ├── database.py                
-│   ├── pipeline.py                
-│   ├── models/
-│   │   ├── schemas.py             
-│   │   ├── product_classifier.pkl 
-│   │   ├── face_db.pkl            
-│   │   ├── sentiment_model.pkl    
-│   │   ├── sentiment_vectorizer.pkl
-│   │   ├── chatbot_model.pkl      
-│   │   └── chatbot_vectorizer.pkl
-│   ├── services/
-│   │   ├── cv_service.py          
-│   │   ├── nlp_service.py         
-│   │   └── chatbot_service.py     
-│   └── routers/
-│       ├── vision.py              
-│       ├── nlp.py                 
-│       ├── chatbot.py             
-│       └── dashboard.py           
-├── data/
-│   ├── intents.json               
-│   ├── haarcascade_frontalface_default.xml 
-│   └── nltk_data/                 
-├── scripts/
-│   ├── train_all_models.py        
-│   └── seed_database.py           
-├── tests/
-│   ├── conftest.py                
-│   ├── test_cv_service.py         
-│   ├── test_nlp_service.py        
-│   ├── test_chatbot_service.py    
-│   └── test_api_endpoints.py      
-├── frontend/                      
-│   ├── src/
-│   │   ├── components/            
-│   │   ├── pages/                 
-│   │   ├── services/              
-│   │   ├── App.jsx
-│   │   ├── index.css              
-│   │   └── main.jsx
-│   ├── index.html
-│   ├── package.json
-│   └── vite.config.js
-├── Dockerfile                     
-├── docker-compose.yml             
-├── requirements.txt               
-├── .env.example                   
-├── .github/workflows/deploy.yml   
-└── README.md
+```sh
+cd frontend
+npm ci
+npm run dev
 ```
 
----
+Vite development requests use the local `/api` proxy without requiring `VITE_API_URL` or production credentials. Hosted deployment is currently pending (legacy deployment URLs are retired; fresh Render and Vercel resources are deferred to M6). For future production builds, supply `VITE_API_URL` via build-time environment variables, or use `VITE_API_URL=/api npm run build` for a local production preview. Keep all operator credentials out of `VITE_*` variables and frontend files. [Local UI](http://localhost:3000) · [Local API documentation](http://127.0.0.1:8000/docs)
 
-## ⚡ 2. Quickstart & Local Deployment Commands
+The app uses three hash-verified, bundled NLTK archives without downloading on startup. By default they are copied into an owner-only local cache; `NLTK_DATA_DIR` may instead point to an owner-only pre-provisioned directory containing the documented archives. The group-writable repository tree is never used as an NLTK runtime path.
 
-### Prerequisites
-- Python 3.11+
-- Node.js 18+ and npm 10+
-- Git
+The optional server-only `API_KEY` enables operator access. Set a freshly generated value in the backend environment or an ignored local `.env`. `openssl rand -hex 32` generates a suitable key. Privileged routes return HTTP 401 when there is no valid key. Application startup never mutates the schema: migrate an explicit, known database first.
 
-### Step-by-Step Setup
+### Docker Compose
 
-1. **Clone the repository and enter directory**:
-   ```bash
-   git clone https://github.com/prathamkashyap/AI-Smart-Retail-Customer-Intelligence-Platform.git
-
-   cd AI-Smart-Retail-Customer-Intelligence-Platform
-   ```
-
-2. **Create Python Virtual Environment & Install Dependencies**:
-   ```bash
-   python3 -m venv venv
-   source venv/bin/activate   # On Windows: venv\Scripts\activate
-   pip install --upgrade pip
-   pip install -r requirements.txt
-   ```
-
-3. **Train All ML Models & Seed Database**:
-   ```bash
-   python scripts/train_all_models.py
-   python scripts/seed_database.py
-   ```
-
-4. **Start the FastAPI Backend Gateway**:
-   ```bash
-   uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
-   ```
-   *The API Gateway will start at `http://localhost:8000`. Swagger documentation available at `http://localhost:8000/docs`.*
-
-5. **Start the React + Vite Frontend**:
-   In a new terminal tab:
-   ```bash
-   cd frontend
-   npm install
-   npm run dev
-   ```
-   *Open `http://localhost:3000` (or `http://localhost:5173`) in your browser to view the interactive dashboard.*
-
----
-
-## 🐳 3. Docker Container Deployment
-
-Deploy the entire stack with Docker Compose:
-
-```bash
-# Build and start all services in detached mode
-docker-compose up --build -d
-
-# View container logs
-docker-compose logs -f
-
-# Stop containers
-docker-compose down
+```sh
+docker compose up --build
 ```
 
----
+Compose binds the API to loopback port 8000 and the frontend to loopback port 3000. It uses a separate named volume for the API database. Stop the stack with `docker compose down` to retain the volume. To create isolated synthetic data outside Compose, use an unused path.
 
-## 🧪 4. Running Automated Pytest Suite
-
-Run all unit and end-to-end integration tests:
-
-```bash
-PYTHONPATH=. pytest -v
+```sh
+python scripts/migrate.py --database-url sqlite:////absolute/path/to/demo.sqlite
+ENVIRONMENT=development DATABASE_URL=sqlite:////absolute/path/to/demo.sqlite python scripts/seed_database.py --demo
 ```
 
----
+The seeder requires an empty development database. The shipped model artifacts already support the demos. Use only the trusted artifacts shipped by the repository or produced locally by `scripts/train_all_models.py`.
 
-## 🔑 5. API Documentation & Endpoint Reference
+## API
 
-All protected endpoints require the header `X-API-Key: REDACTED_HISTORICAL_API_KEY`.
+| Route | Access |
+| --- | --- |
+| `GET /health`, `GET /ready`, `GET /live` | Public model/schema health, deployment readiness, and process liveness. |
+| `POST /classify-product` | Public experimental classification, one multipart `file`, at most 5 MiB and 12 megapixels. A missing or failing classifier returns HTTP 503. |
+| `POST /analyze-sentiment` | Public demo, `text` up to 4,000 characters. |
+| `POST /chatbot` | Public fictional-store FAQ, `message` up to 2,000 characters. |
+| `POST /customers`, `POST /customers/{code}/check-ins` | Operator-only voluntary customer-code registration and idempotent loyalty check-ins. |
+| `GET /dashboard/{stats,visits,reviews,logs}` | Requires the server-side operator key via `X-API-Key`. |
+| `POST /register-customer`, `POST /recognize-face` | Retired in M0. Both return HTTP 410. |
 
-| Method | Endpoint | Description | Request Body / File | Sample Response |
-| :--- | :--- | :--- | :--- | :--- |
-| `POST` | `/recognize-face` | Face recognition & visit logging | `file`: Image Upload | `{"customer_id": "CUST-1001", "known": true, "confidence": 0.94}` |
-| `POST` | `/classify-product` | Retail product classification | `file`: Image Upload | `{"category": "Shoes", "confidence": 0.92, "all_probabilities": {...}}` |
-| `POST` | `/analyze-sentiment` | Review text sentiment analysis | `{"text": "Great quality"}` | `{"sentiment": "Positive", "confidence": 0.89, "clean_tokens": [...]}` |
-| `POST` | `/chatbot` | Hybrid FAQ Chatbot reply | `{"message": "Store hours"}`| `{"bot_response": "Open 9am-9pm", "intent": "store_hours"}` |
-| `GET` | `/dashboard/stats` | Aggregated metrics & chart data | None | `{"total_visits": 120, "sentiment_distribution": {...}}` |
+An operator can include `X-API-Key` on the three inference routes to record the result. Authorized review and chat requests also store their submitted text. Use synthetic or approved data in a demo environment.
 
----
+## Checks
 
-## 📊 6. Datasets Used
+```sh
+python -m pytest -q
+npm --prefix frontend run lint
+npm --prefix frontend run build
+docker compose config --quiet
+```
 
-- **Product Classification**: Retail Checkout Dataset / Fashion-MNIST product categories (*Shoes, Clothes, Electronics, Groceries, Bags*).
-- **Face Recognition**: LFW (Labeled Faces in the Wild) facial feature encoding benchmarks.
-- **Sentiment Analysis**: Kaggle Women's E-Commerce Clothing Reviews & Amazon Retail Customer Reviews subset.
-- **Chatbot Intents**: Custom `intents.json` (20+ intents covering store hours, returns, refunds, tracking, shipping, payment, discounts).
+See the [baseline audit](docs/audit/baseline-audit.md), [risk register](docs/audit/risk-register.md), [V2 architecture](docs/architecture-v2.md), [roadmap](docs/roadmap-v2.md), and [acceptance criteria](docs/acceptance-criteria.md). Review the [deployment and key rotation checklist](docs/audit/risk-register.md#deployment-and-key-rotation) before exposing this revision publicly.
 
----
+M1 references: [migration guide](docs/database/migrations.md), [API contracts](docs/api/contracts.md), and [deployment checklist](docs/security/deployment-checklist.md).
 
-## 🔒 7. Ethics & Data Privacy Statement
+## Licensing and Third-Party Notices
 
-Facial recognition in retail environments must strictly comply with regional data privacy laws (e.g., GDPR, CCPA). This project demonstrates privacy-by-design by storing mathematical feature encodings (embeddings) rather than raw facial images in `face_db.pkl`, requiring explicit customer opt-in consent for loyalty program tracking.
+This repository does **not** carry a blanket open-source license; rights and provenance for the baseline codebase, bundled NLTK corpora (`stopwords`, `punkt`, `punkt_tab`), legacy model pickles, and starter assets remain unestablished or restricted. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for preserved third-party licenses (including the Intel License Agreement for the Haar Cascade and the Princeton WordNet 3.0 License), runtime font attribution, dependency licenses, and redistribution exclusions.
 
----
+## Author
 
-## ✅ 8. Final Verification Checklist
-
-- [x] **Computer Vision (A1, A2, A3)**: OpenCV preprocessing, Haar Cascade face detection, MobileNetV2 product classification, facial encoding matching against `face_db.pkl`.
-- [x] **NLP Module**: Text cleaning, stopword removal, lemmatization, TF-IDF + Logistic Regression sentiment analysis.
-- [x] **Hybrid Chatbot**: Rule-based pattern engine + ML Intent Classifier on custom `intents.json`.
-- [x] **Shared Singleton Pipeline**: Models loaded exactly once at startup in `app/pipeline.py`.
-- [x] **FastAPI REST API**: Pydantic schemas, `X-API-Key` authentication middleware, SQLite ORM database integration, Swagger documentation at `/docs`.
-- [x] **React + Vite Frontend**: Modern glassmorphism UI dashboard, Chart.js metrics, webcam capture, image classification filter preview, chatbot UI, filterable statistics table.
-- [x] **MLOps & CI/CD**: `requirements.txt`, `Dockerfile`, `docker-compose.yml`, GitHub Actions workflow `.github/workflows/deploy.yml`, 100% Pytest pass rate.
-
-
-## 👨‍💻 Author
-
-Pratham Kashyap
-
-B.Tech CSE (AI & ML)
-
-VIT Bhopal University
-
-GitHub: https://github.com/prathamkashyap
+Pratham Kashyap · B.Tech CSE (AI & ML), VIT Bhopal University · [GitHub](https://github.com/prathamkashyap)

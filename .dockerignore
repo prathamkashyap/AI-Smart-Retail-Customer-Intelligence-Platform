@@ -1,0 +1,16 @@
+.git
+.agents
+.codex
+.aws
+.env*
+**/.env*
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+**/.venv
+**/venv
+**/dist
+**/*.db*
+**/*.sqlite*
+**/face_db.pkl
+**/*.pdf

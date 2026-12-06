@@ -26,17 +26,17 @@ function App() {
       case 'dashboard':
         return {
           title: 'Store Intelligence Overview',
-          subtitle: 'Real-time retail traffic metrics, sentiment distributions, and category breakdowns.',
+          subtitle: 'Retail demos and operator analytics.',
         };
       case 'face':
         return {
-          title: 'Customer Facial Recognition',
-          subtitle: 'Identify returning VIP loyalty customers and log in-store visits automatically.',
+          title: 'Customer Intelligence',
+          subtitle: 'Biometrics are disabled; operator-verified customer codes are supported by the API.',
         };
       case 'product':
         return {
           title: 'Product Category Classifier',
-          subtitle: 'MobileNetV2 Transfer Learning for Shoes, Clothes, Electronics, Groceries, Bags.',
+          subtitle: 'Experimental classifier trained on synthetic images.',
         };
       case 'sentiment':
         return {
@@ -51,7 +51,7 @@ function App() {
       case 'stats':
         return {
           title: 'System Analytics & Logs',
-          subtitle: 'Complete prediction log audit trail with CSV export capabilities.',
+          subtitle: 'Stored predictions from authorized requests.',
         };
       default:
         return { title: 'Smart Retail AI Platform', subtitle: 'AI-Powered Customer Intelligence' };

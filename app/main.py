@@ -1,101 +1,113 @@
-import logging
+from __future__ import annotations
+
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, Request, HTTPException, Security, status
-from fastapi.security.api_key import APIKeyHeader
+import logging
+import re
+from uuid import uuid4
+
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
 
 from app.config import settings
-from app.database import init_db
+from app.database import schema_revision
+from app.errors import ApiError, api_error_handler, http_error_handler, unhandled_error_handler, validation_error_handler
+from app.inference import inference_executor
+from app.models.schemas import HealthResponse, ReadinessResponse
+from app.observability import request_id_context
 from app.pipeline import pipeline
-from app.routers import vision, nlp, chatbot, dashboard
-from app.models.schemas import HealthResponse
+from app.request_limits import InferenceBodyLimitMiddleware
+from app.routers import chatbot, customers, dashboard, nlp, vision
 
-# Logging configuration
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-)
-logger = logging.getLogger("main")
-
-api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
+logging.basicConfig(level=settings.LOG_LEVEL, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+logger = logging.getLogger("smart_retail")
+REQUEST_ID = re.compile(r"^[A-Za-z0-9_-]{8,64}$")
+HEAD_REVISION = "20261201_01"
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Lifespan event handler initializing DB and shared ML Pipeline."""
-    logger.info("Initializing Smart Retail Application Startup...")
-    init_db()
     pipeline.initialize()
-    logger.info("Application Startup Completed!")
-    yield
-    logger.info("Shutting down application...")
+    revision = schema_revision()
+    if revision != HEAD_REVISION:
+        logger.warning("Database schema is not at the expected revision. revision=%s", revision)
+    try:
+        yield
+    finally:
+        pending = await inference_executor.shutdown()
+        if pending:
+            logger.warning("Inference workers still running at shutdown. pending=%s", pending)
 
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
     version=settings.VERSION,
-    description="Industry-grade AI Smart Retail & Customer Intelligence API Gateway.",
+    description="Versioned public retail demos and restricted operator analytics.",
     docs_url="/docs",
     redoc_url="/redoc",
     lifespan=lifespan,
 )
-
-# CORS configuration
+app.add_exception_handler(ApiError, api_error_handler)
+app.add_exception_handler(RequestValidationError, validation_error_handler)
+app.add_exception_handler(Exception, unhandled_error_handler)
+app.add_exception_handler(HTTPException, http_error_handler)
+app.add_middleware(InferenceBodyLimitMiddleware)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=settings.cors_origins,
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type", "X-API-Key", "Idempotency-Key", "X-Request-ID"],
+    expose_headers=["X-Request-ID"],
 )
 
 
-# Security API Key Middleware check
 @app.middleware("http")
-async def verify_api_key(request: Request, call_next):
-    # Allow public endpoints (Swagger docs, health check, OPTIONS pre-flight)
-    public_paths = ["/docs", "/redoc", "/openapi.json", "/", "/health"]
-    if request.method == "OPTIONS" or request.url.path in public_paths:
-        return await call_next(request)
-
-    api_key = request.headers.get("X-API-Key")
-    if not api_key or api_key != settings.API_KEY:
-        # For ease of developer testing, if environment is development, allow requests with default key warning
-        if settings.ENVIRONMENT == "development" and not api_key:
-            pass  # Allow default dev pass
-        else:
-            return JSONResponse(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                content={"detail": "Invalid or missing X-API-Key header."},
-            )
-
-    response = await call_next(request)
+async def request_id_middleware(request: Request, call_next):
+    supplied = request.headers.get("X-Request-ID")
+    request_id = supplied if supplied and REQUEST_ID.fullmatch(supplied) else uuid4().hex
+    token = request_id_context.set(request_id)
+    try:
+        response = await call_next(request)
+    finally:
+        request_id_context.reset(token)
+    response.headers["X-Request-ID"] = request_id
     return response
 
 
-# Register Routers
-app.include_router(vision.router)
-app.include_router(nlp.router)
-app.include_router(chatbot.router)
-app.include_router(dashboard.router)
+for router in (vision.router, nlp.router, chatbot.router, customers.router, dashboard.router):
+    app.include_router(router, prefix="/api/v1")
+    app.include_router(router, include_in_schema=False)
 
 
 @app.get("/", summary="Root API Welcome Endpoint")
-def root():
-    return {
-        "title": settings.PROJECT_NAME,
-        "version": settings.VERSION,
-        "status": "Online",
-        "docs": "/docs",
-    }
+def root() -> dict[str, str]:
+    return {"title": settings.PROJECT_NAME, "version": settings.VERSION, "status": "Online", "docs": "/docs"}
 
 
-@app.get("/health", response_model=HealthResponse, summary="Health Check Endpoint")
-def health_check():
+@app.get("/live", summary="Process liveness")
+def liveness() -> dict[str, str]:
+    return {"status": "alive"}
+
+
+@app.get("/health", response_model=HealthResponse, summary="Model and schema health")
+def health_check() -> HealthResponse:
+    components = pipeline.component_status()
+    revision = schema_revision()
+    is_ready = all(components.values()) and revision == HEAD_REVISION
     return HealthResponse(
-        status="Healthy",
+        status="Healthy" if is_ready else "Degraded",
         version=settings.VERSION,
-        models_loaded=getattr(pipeline, "_is_initialized", False),
+        models_loaded=all(components.values()),
+        components=components,
+        schema_revision=revision,
+        artifacts=pipeline.artifact_metadata(),
         environment=settings.ENVIRONMENT,
     )
+
+
+@app.get("/ready", response_model=ReadinessResponse, summary="Deployment readiness")
+def readiness() -> ReadinessResponse:
+    components = pipeline.component_status()
+    revision = schema_revision()
+    return ReadinessResponse(ready=all(components.values()) and revision == HEAD_REVISION, schema_revision=revision, components=components)

@@ -1,70 +1,80 @@
-import os
-import pickle
+from __future__ import annotations
+
+from hashlib import sha256
 import logging
-from typing import Optional, Dict, Any
+from pathlib import Path
+import pickle
+from typing import Any, Optional
+import warnings
+
+import sklearn
 
 from app.config import settings
-from app.services.cv_service import cv_service
-from app.services.nlp_service import nlp_service
 from app.services.chatbot_service import chatbot_service
 
 logger = logging.getLogger("model_pipeline")
 
 
 class ModelPipelineSingleton:
-
     _instance: Optional["ModelPipelineSingleton"] = None
 
     def __new__(cls):
         if cls._instance is None:
-            cls._instance = super(ModelPipelineSingleton, cls).__new__(cls)
+            cls._instance = super().__new__(cls)
             cls._instance._is_initialized = False
+            cls._instance._artifacts: dict[str, dict[str, str | bool]] = {}
         return cls._instance
 
-    def initialize(self):
-        """Loads all serialized ML models and datasets into memory ONCE at application startup."""
-        if getattr(self, "_is_initialized", False):
-            logger.info("Model pipeline is already initialized.")
+    def initialize(self) -> None:
+        if self._is_initialized:
             return
-
-        logger.info("Initializing Model Pipeline & Loading Artifacts...")
-
-        # 1. Product Classifier Model
-        self.product_classifier_model = self._load_pickle(settings.PRODUCT_CLASSIFIER_PATH)
-
-        # 2. Face Recognition Encodings Database
-        self.face_db = self._load_pickle(settings.FACE_DB_PATH)
-        if not self.face_db:
-            self.face_db = {"metadata": {}, "encodings": {}}
-
-        # 3. Sentiment Model & Vectorizer
-        self.sentiment_model = self._load_pickle(settings.SENTIMENT_MODEL_PATH)
-        self.sentiment_vectorizer = self._load_pickle(settings.SENTIMENT_VECTORIZER_PATH)
-
-        # 4. Chatbot Model & Vectorizer
-        self.chatbot_model = self._load_pickle(settings.CHATBOT_MODEL_PATH)
-        self.chatbot_vectorizer = self._load_pickle(settings.CHATBOT_VECTORIZER_PATH)
-
-        # 5. Load Intents FAQ JSON into Chatbot Service
+        self.product_classifier_model = self._load_pickle("product_classifier")
+        self.sentiment_model = self._load_pickle("sentiment_model")
+        self.sentiment_vectorizer = self._load_pickle("sentiment_vectorizer")
+        self.chatbot_model = self._load_pickle("chatbot_model")
+        self.chatbot_vectorizer = self._load_pickle("chatbot_vectorizer")
         chatbot_service.load_intents(settings.INTENTS_FILE_PATH)
-
         self._is_initialized = True
-        logger.info("All 4 ML Models and Databases Loaded Successfully!")
+        logger.info("Model pipeline initialized. component_status=%s", self.component_status())
 
-    def _load_pickle(self, file_path: str) -> Optional[Any]:
-        """Safely loads a serialized pickle file."""
-        if os.path.exists(file_path):
-            try:
-                with open(file_path, "rb") as f:
-                    obj = pickle.load(f)
-                logger.info(f"Loaded model artifact from {file_path}")
-                return obj
-            except Exception as e:
-                logger.error(f"Error loading model artifact {file_path}: {e}")
-                return None
-        else:
-            logger.warning(f"Model artifact not found at {file_path}. Dynamic fallback will be active.")
-            return None
+    def component_status(self) -> dict[str, bool]:
+        return {
+            "product_classifier": self.product_classifier_model is not None,
+            "sentiment_model": self.sentiment_model is not None and self.sentiment_vectorizer is not None,
+            "chatbot_model": self.chatbot_model is not None and self.chatbot_vectorizer is not None,
+            "chatbot_faq": bool(chatbot_service.rule_patterns),
+        }
+
+    def artifact_metadata(self) -> dict[str, dict[str, str | bool]]:
+        return self._artifacts.copy()
+
+    def _load_pickle(self, component: str) -> Optional[Any]:
+        path = settings.model_paths[component]
+        metadata: dict[str, str | bool] = {
+            "available": False,
+            "filename": path.name,
+            "sha256": "",
+            "runtime_sklearn": sklearn.__version__,
+        }
+        self._artifacts[component] = metadata
+        try:
+            resolved = path.resolve(strict=True)
+            model_root = Path(settings.MODEL_DIR).resolve(strict=True)
+            if not resolved.is_file() or model_root not in resolved.parents:
+                raise ValueError("artifact path is outside the trusted model directory")
+            artifact_bytes = resolved.read_bytes()
+            metadata["sha256"] = sha256(artifact_bytes).hexdigest()
+            with warnings.catch_warnings(record=True) as caught:
+                warnings.simplefilter("always")
+                model = pickle.loads(artifact_bytes)
+            metadata["compatibility_warning"] = any("InconsistentVersionWarning" in str(item.message) for item in caught)
+            metadata["available"] = True
+            return model
+        except FileNotFoundError:
+            logger.warning("Trusted model artifact unavailable. component=%s", component)
+        except Exception:
+            logger.exception("Trusted model artifact failed to load. component=%s", component)
+        return None
 
 
 pipeline = ModelPipelineSingleton()

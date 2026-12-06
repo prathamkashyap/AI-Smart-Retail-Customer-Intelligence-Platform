@@ -13,7 +13,7 @@ import {
   Filler,
 } from 'chart.js';
 import { Line, Doughnut, Bar } from 'react-chartjs-2';
-import { Users, UserCheck, UserX, Smile, Frown, Meh } from 'lucide-react';
+import { Users, UserCheck, UserX, Smile } from 'lucide-react';
 import StatCard from '../components/StatCard';
 import { api } from '../services/api';
 
@@ -47,7 +47,7 @@ const Dashboard = () => {
       setError(null);
     } catch (err) {
       console.error('Failed to load dashboard stats:', err);
-      setError('Could not connect to FastAPI server. Please verify backend is running on port 8000.');
+      setError(err.response?.status === 401 ? 'restricted' : 'unavailable');
     } finally {
       setLoading(false);
     }
@@ -64,12 +64,26 @@ const Dashboard = () => {
     );
   }
 
+  if (error === 'restricted') {
+    return (
+      <div className="p-8">
+        <div className="p-6 rounded-2xl glass-panel">
+          <h2 className="font-bold text-lg">Explore the retail demos</h2>
+          <p className="mt-2 text-sm text-[var(--text-secondary)]">
+            Try product classification, review sentiment, or store FAQs from the sidebar.
+            Stored analytics require operator access through the API.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   if (error) {
     return (
       <div className="p-8">
         <div className="p-6 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-400">
           <h3 className="font-bold text-lg">Connection Error</h3>
-          <p className="text-sm mt-1">{error}</p>
+          <p className="text-sm mt-1">Could not load analytics from the API.</p>
           <button
             onClick={loadDashboard}
             className="mt-4 px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white font-semibold text-xs rounded-xl transition"
@@ -159,21 +173,19 @@ const Dashboard = () => {
         <StatCard
           title="Total Store Visits"
           value={stats.total_visits}
-          change="+18.4% this month"
           icon={Users}
           color="indigo"
         />
         <StatCard
           title="Returning Customers"
           value={stats.returning_customers}
-          change={`${Math.round((stats.returning_customers / (stats.total_visits || 1)) * 100)}% loyalty rate`}
+          change={`${Math.round((stats.returning_customers / (stats.total_visits || 1)) * 100)}% of logged visits`}
           icon={UserCheck}
           color="emerald"
         />
         <StatCard
           title="Unknown Visitors"
           value={stats.unknown_customers}
-          change="Logged automatically"
           icon={UserX}
           color="amber"
         />

@@ -1,62 +1,42 @@
-import logging
-from fastapi import APIRouter, HTTPException, Depends, status
-from sqlalchemy.orm import Session
+from __future__ import annotations
 
-from app.database import get_db, ChatLog, PredictionLog
-from app.pipeline import pipeline
-from app.services.chatbot_service import chatbot_service
+import logging
+
+import anyio
+from fastapi import APIRouter, Depends, HTTPException, status
+
+from app.inference import inference_executor
 from app.models.schemas import ChatbotRequest, ChatbotResponse
+from app.persistence import record_chat
+from app.pipeline import pipeline
+from app.security import enforce_public_inference_rate_limit, has_operator_access
+from app.services.chatbot_service import chatbot_service
 
 logger = logging.getLogger("chatbot_router")
+router = APIRouter(tags=["Chatbot"])
 
-router = APIRouter(prefix="", tags=["Chatbot"])
 
-
-@router.post(
-    "/chatbot",
-    response_model=ChatbotResponse,
-    status_code=status.HTTP_200_OK,
-    summary="Interact with Smart Retail FAQ Chatbot (Hybrid Rule-based + ML)",
-)
+@router.post("/chatbot", response_model=ChatbotResponse, summary="Use the fictional-store FAQ demo")
 async def chatbot_endpoint(
     payload: ChatbotRequest,
-    db: Session = Depends(get_db),
-):
-    if not payload.message or not payload.message.strip():
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Message input cannot be empty.",
-        )
-
+    authorized: bool = Depends(has_operator_access),
+    _rate_limit: None = Depends(enforce_public_inference_rate_limit),
+) -> ChatbotResponse:
     try:
-        res = chatbot_service.generate_response(
+        result = await inference_executor.run(
+            chatbot_service.generate_response,
             payload.message,
-            model=pipeline.chatbot_model,
-            vectorizer=pipeline.chatbot_vectorizer,
+            pipeline.chatbot_model,
+            pipeline.chatbot_vectorizer,
         )
-
-        # Log into ChatLogs table
-        new_log = ChatLog(
-            user_message=payload.message,
-            bot_response=res["bot_response"],
-            intent=res["intent"],
-            confidence=res["confidence"],
-        )
-        db.add(new_log)
-
-        # Log prediction
-        pred_log = PredictionLog(
-            prediction_type="chatbot_intent",
-            category=res["intent"],
-            confidence=res["confidence"],
-        )
-        db.add(pred_log)
-        db.commit()
-
-        return res
-    except Exception as e:
-        logger.error(f"Error in chatbot endpoint: {e}")
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Chatbot error: {str(e)}",
-        )
+        response = ChatbotResponse.model_validate(result)
+        if authorized:
+            await anyio.to_thread.run_sync(
+                record_chat, payload.message, response.bot_response, response.intent, response.confidence
+            )
+        return response
+    except HTTPException:
+        raise
+    except Exception:
+        logger.exception("Chatbot inference failed")
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Chatbot model unavailable.")

@@ -1,5 +1,6 @@
 # Python
 venv/
+.venv/
 __pycache__/
 *.pyc
 *.pyo
@@ -7,6 +8,17 @@ __pycache__/
 
 # Environment
 .env
+.env.*
+!.env.example
+
+# Runtime data
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+**/face_db.pkl
 
 # Models (optional if too large)
 *.h5

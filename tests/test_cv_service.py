@@ -1,5 +1,4 @@
 import numpy as np
-import cv2
 from app.services.cv_service import cv_service
 from app.pipeline import pipeline
 
@@ -30,11 +29,7 @@ def test_predict_product_category(sample_image_bytes):
     assert 0.0 <= res["confidence"] <= 1.0
 
 
-def test_recognize_face(sample_image_bytes):
-    img_bgr = cv_service.read_image_bytes(sample_image_bytes)
-    res = cv_service.recognize_face(img_bgr, pipeline.face_db)
-
-    assert "customer_id" in res
-    assert "known" in res
-    assert "confidence" in res
-    assert "face_detected" in res
+def test_haar_detector_returns_no_box_for_blank_image():
+    assert cv_service.face_cascade is not None
+    assert not cv_service.face_cascade.empty()
+    assert cv_service.detect_faces_haar(np.zeros((224, 224, 3), dtype=np.uint8)) == []
