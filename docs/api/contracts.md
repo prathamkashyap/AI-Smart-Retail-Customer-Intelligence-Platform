@@ -37,3 +37,15 @@ uploads and resulting search/classification data are not persisted.
 `returning_customers` counts a customer with at least two check-ins in the
 selected period. The daily series applies the same threshold separately to
 each UTC calendar day.
+
+`analyze-sentiment` returns `sentiment`, `confidence`, `clean_tokens`, and an
+`aspects` list of curated lexicon mentions (`aspect`, matched `terms`, and
+`aspect_sentiment`). `aspect_sentiment` is populated only when exactly one
+distinct aspect is detected; otherwise it is `null` (explicit abstention —
+no licensed aspect-polarity labels exist).
+
+`chatbot` answers from the versioned knowledge base `data/kb/v1/kb_v1.json`
+using BM25 retrieval. A response carries `citations` (`kb_id`, `title`) for
+the matched entry. When the top retrieval score is below the abstention
+threshold, `abstained` is `true`, `citations` is empty, and `bot_response`
+is a generic help-center fallback — never a fabricated answer.

@@ -37,7 +37,7 @@ const ChatbotPage = () => {
 
     try {
       const data = await api.sendChatMessage(text);
-      const botMsg = { id: Date.now() + 1, sender: 'bot', text: data.bot_response, intent: data.intent, confidence: data.confidence, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) };
+      const botMsg = { id: Date.now() + 1, sender: 'bot', text: data.bot_response, intent: data.intent, confidence: data.confidence, citations: data.citations || [], abstained: !!data.abstained, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) };
       setMessages((prev) => [...prev, botMsg]);
     } catch (err) {
       console.error('Chatbot error:', err);
@@ -52,7 +52,7 @@ const ChatbotPage = () => {
       <div className="p-6 rounded-2xl glass-panel bg-gradient-to-r from-indigo-900/40 via-purple-900/20 to-[var(--bg-primary)] shrink-0">
         <h2 className="text-xl font-bold text-[var(--text-primary)] flex items-center gap-2">
           <BotMessageSquare className="w-6 h-6 text-indigo-400" />
-          Smart Retail Hybrid FAQ Chatbot (Rule Engine + ML Intent Classifier)
+          Smart Retail FAQ Assistant (BM25 Knowledge Base + Abstention)
         </h2>
         <p className="text-xs text-[var(--text-secondary)] mt-1">
           Answers FAQs regarding store hours, returns, refunds, order tracking, shipping, payment, and loyalty rewards.
@@ -82,9 +82,19 @@ const ChatbotPage = () => {
 
                 <div className={`flex items-center gap-2 text-[10px] text-[var(--text-secondary)] ${m.sender === 'user' ? 'justify-end' : ''}`}>
                   <span>{m.time}</span>
-                  {m.intent && m.sender === 'bot' && (
+                  {m.sender === 'bot' && m.abstained && (
+                    <span className="px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-400 border border-amber-500/20 font-mono">
+                      abstained
+                    </span>
+                  )}
+                  {m.intent && m.sender === 'bot' && !m.abstained && (
                     <span className="px-2 py-0.5 rounded-md bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 font-mono">
                       Intent: {m.intent} ({Math.round(m.confidence * 100)}%)
+                    </span>
+                  )}
+                  {m.citations && m.citations.length > 0 && (
+                    <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-mono">
+                      {m.citations.map((c) => c.kb_id).join(', ')}
                     </span>
                   )}
                 </div>
@@ -94,7 +104,7 @@ const ChatbotPage = () => {
 
           {loading && (
             <div className="flex items-center gap-3 text-xs text-indigo-400 font-medium p-3 rounded-xl bg-[var(--bg-input)] w-max">
-              <Sparkles className="w-4 h-4 animate-spin" /> Chatbot is matching intent patterns...
+              <Sparkles className="w-4 h-4 animate-spin" /> Assistant is searching the knowledge base...
             </div>
           )}
           <div ref={chatEndRef} />

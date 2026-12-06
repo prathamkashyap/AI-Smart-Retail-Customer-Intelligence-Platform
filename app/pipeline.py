@@ -31,9 +31,7 @@ class ModelPipelineSingleton:
             return
         self.sentiment_model = self._load_pickle("sentiment_model")
         self.sentiment_vectorizer = self._load_pickle("sentiment_vectorizer")
-        self.chatbot_model = self._load_pickle("chatbot_model")
-        self.chatbot_vectorizer = self._load_pickle("chatbot_vectorizer")
-        chatbot_service.load_intents(settings.INTENTS_FILE_PATH)
+        chatbot_service.load_kb(settings.CHATBOT_KB_PATH)
         product_vision_service.initialize()
         self._is_initialized = True
         logger.info("Model pipeline initialized. component_status=%s", self.component_status())
@@ -42,8 +40,7 @@ class ModelPipelineSingleton:
         return {
             "product_vision": product_vision_service.available,
             "sentiment_model": self.sentiment_model is not None and self.sentiment_vectorizer is not None,
-            "chatbot_model": self.chatbot_model is not None and self.chatbot_vectorizer is not None,
-            "chatbot_faq": bool(chatbot_service.rule_patterns),
+            "chatbot_faq": chatbot_service.kb_entries > 0,
         }
 
     def artifact_metadata(self) -> dict[str, dict[str, str | bool]]:

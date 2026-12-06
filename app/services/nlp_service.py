@@ -15,15 +15,55 @@ logger = logging.getLogger("nlp_service")
 # repository checkout is intentionally not trusted as an NLTK runtime path.
 configure_nltk_data()
 
+# Negation cues must survive stopword removal: dropping them makes
+# "not good" and "good" identical feature vectors (M3 audit finding).
+NEGATION_TOKENS = {
+    "not", "no", "nor", "never", "cannot", "without",
+    "hardly", "barely", "scarcely", "aint",
+}
+
+# Irregular negated contractions normalized before punctuation stripping.
+_CONTRACTION_MAP = {
+    "can't": "cannot",
+    "won't": "will not",
+    "shan't": "shall not",
+    "ain't": "is not",
+}
+
+# Curated retail aspect lexicon (M3). Aspect-level *polarity* has no licensed
+# labels, so detection reports mentions only; sentiment is attached solely
+# when exactly one aspect is present (see analyze_aspects).
+ASPECT_LEXICON: Dict[str, List[str]] = {
+    "quality": ["quality", "well made", "well-made", "craftsmanship", "material",
+                "cheap", "flimsy", "sturdy", "poorly made", "defective"],
+    "comfort": ["comfortable", "comfy", "cozy", "uncomfortable", "stiff", "soft",
+                "rough", "breathable", "scratchy", "cushioned"],
+    "price": ["price", "cost", "expensive", "cheap", "affordable", "overpriced",
+              "value", "worth", "bargain", "pricey", "discount"],
+    "design": ["design", "style", "look", "aesthetic", "color", "colour",
+               "pattern", "cute", "sleek", "ugly", "beautiful"],
+    "delivery": ["delivery", "shipping", "shipped", "arrived", "late", "package",
+                 "courier", "dispatch", "delivered", "shipment"],
+    "support": ["support", "service", "staff", "customer service", "representative",
+                "rude", "unhelpful", "responsive", "warranty", "complaint",
+                "assistant", "agent"],
+    "packaging": ["packaging", "packaged", "box", "wrapped", "packaging damaged"],
+    "sizing": ["size", "fit", "sizing", "too small", "too big", "runs small",
+               "runs large", "tight", "loose"],
+    "durability": ["durable", "durability", "lasted", "broke", "broken", "wear",
+                   "tear", "long lasting", "long-lasting", "fell apart"],
+}
+
+
 class NLPService:
 
     def __init__(self):
         try:
-            self.stop_words = set(stopwords.words("english"))
+            self.stop_words = set(stopwords.words("english")) - NEGATION_TOKENS
         except LookupError:
             self.stop_words = {
                 "the", "a", "an", "is", "are", "was", "were", "and", "or", "but", "in", "on", "at", "to", "for"
-            }
+            } - NEGATION_TOKENS
         try:
             wordnet.ensure_loaded()
         except LookupError:
@@ -47,6 +87,12 @@ class NLPService:
 
         # 1. Lowercase
         cleaned = text.lower()
+
+        # 1b. Normalize negated contractions before punctuation removal so
+        # "n't" survives as the token "not" (M3 negation fix).
+        for contraction, expansion in _CONTRACTION_MAP.items():
+            cleaned = cleaned.replace(contraction, expansion)
+        cleaned = re.sub(r"n['’]t\b", " not", cleaned)
 
         # 2. Clean URLs, HTML tags, special chars
         cleaned = re.sub(r"https?://\S+|www\.\S+", "", cleaned)
@@ -92,6 +138,10 @@ class NLPService:
 
                 best_idx = int(probs.argmax())
                 sentiment = str(classes[best_idx])
+                # Artifacts trained on numeric labels (legacy 0/1/2 encoding)
+                # are mapped back to the public label names.
+                if sentiment not in ("Positive", "Negative", "Neutral"):
+                    sentiment = {"0": "Negative", "1": "Neutral", "2": "Positive"}.get(sentiment, sentiment)
                 confidence = float(probs[best_idx])
             except Exception as e:
                 logger.error(f"Error in ML sentiment prediction: {e}")
@@ -104,7 +154,38 @@ class NLPService:
             "sentiment": sentiment,
             "confidence": round(confidence, 4),
             "clean_tokens": prep["tokens"],
+            "aspects": self.detect_aspects(text, sentiment, confidence),
         }
+
+    def detect_aspects(self, text: str, sentiment: Optional[str] = None,
+                       confidence: Optional[float] = None) -> List[Dict[str, Any]]:
+        """Curated aspect-mention detection (lexicon, no trained polarity).
+
+        Returns one entry per detected aspect with the matched term. A
+        per-aspect sentiment is attached ONLY when exactly one distinct aspect
+        is present and an overall sentiment was supplied; otherwise
+        ``aspect_sentiment`` is null (explicit abstention — no aspect labels
+        exist for retail polarity).
+        """
+        lowered = " " + re.sub(r"\s+", " ", (text or "").lower()) + " "
+        found: Dict[str, List[str]] = {}
+        for aspect, terms in ASPECT_LEXICON.items():
+            hits = []
+            for term in terms:
+                needle = " " + term + " "
+                if needle in lowered or (" " + term) in lowered:
+                    hits.append(term)
+            if hits:
+                found[aspect] = hits
+        single = len(found) == 1
+        out = []
+        for aspect, hits in found.items():
+            out.append({
+                "aspect": aspect,
+                "terms": hits,
+                "aspect_sentiment": sentiment if (single and sentiment) else None,
+            })
+        return out
 
     def _rule_based_sentiment(self, text: str, tokens: List[str]) -> Tuple[str, float]:
         """Rule-based lexicon fallback for sentiment classification."""

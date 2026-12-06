@@ -68,11 +68,18 @@ class SentimentRequest(ApiModel):
         return value
 
 
+class AspectMention(ApiModel):
+    aspect: str
+    terms: list[str]
+    aspect_sentiment: Literal["Positive", "Negative", "Neutral"] | None = None
+
+
 class SentimentResponse(ApiModel):
     text: str
     sentiment: Literal["Positive", "Negative", "Neutral"]
     confidence: float = Field(ge=0, le=1)
     clean_tokens: list[str]
+    aspects: list[AspectMention] = []
 
 
 class ChatbotRequest(ApiModel):
@@ -86,11 +93,18 @@ class ChatbotRequest(ApiModel):
         return value
 
 
+class KnowledgeCitation(ApiModel):
+    kb_id: str
+    title: str
+
+
 class ChatbotResponse(ApiModel):
     user_message: str
     bot_response: str
     intent: str
     confidence: float = Field(ge=0, le=1)
+    citations: list[KnowledgeCitation] = []
+    abstained: bool = False
 
 
 class CustomerCreateRequest(ApiModel):

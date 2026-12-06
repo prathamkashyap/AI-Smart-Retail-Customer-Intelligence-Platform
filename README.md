@@ -5,8 +5,8 @@ An experimental retail intelligence application built with FastAPI, SQLAlchemy, 
 | Demo | Current implementation |
 | --- | --- |
 | Product classification and visual search | Frozen ImageNet-pretrained MobileNetV2 backbone exported to ONNX, served via `onnxruntime` with a checksum-verified catalog index and a linear head trained on the Amazon Berkeley Objects (ABO, CC BY 4.0) dataset. Artifacts live outside Git under `app/models/`; without them the routes return HTTP 503 rather than use any synthetic fallback. |
-| Review sentiment | TF-IDF and logistic regression trained on 26 authored examples, with a lexicon fallback. |
-| Store FAQ | Phrase and keyword rules, with a TF-IDF intent classifier trained on the patterns in `data/intents.json`. The answers describe a fictional store. |
+| Review sentiment | TF-IDF (1–3gram) + logistic regression with balanced class weights, trained on the Amazon Reviews 2023 dataset (60k/7.5k/7.5k `parent_asin`-grouped split, negation-preserving preprocessing). Measured test macro-F1 0.725 / accuracy 0.870 — below the 0.80 target; see `docs/models/sentiment-m3.md`. |
+| Store FAQ | Versioned BM25 knowledge base (`data/kb/v1/`) with cited answers and explicit abstention below a score threshold. The answers describe a fictional store. |
 
 Customer biometric enrollment and identification are disabled. The browser supports anonymous inference without storing submissions in the application database. Stored analytics and inference logging are operator functions.
 
