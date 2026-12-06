@@ -35,8 +35,8 @@ function App() {
         };
       case 'product':
         return {
-          title: 'Product Category Classifier',
-          subtitle: 'Experimental classifier trained on synthetic images.',
+          title: 'Visual Product Search',
+          subtitle: 'Genuine-model results are shown only when verified catalog artifacts are available.',
         };
       case 'sentiment':
         return {

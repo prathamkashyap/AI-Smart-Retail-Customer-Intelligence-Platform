@@ -11,6 +11,7 @@ import sklearn
 
 from app.config import settings
 from app.services.chatbot_service import chatbot_service
+from app.services.product_vision_service import product_vision_service
 
 logger = logging.getLogger("model_pipeline")
 
@@ -28,25 +29,25 @@ class ModelPipelineSingleton:
     def initialize(self) -> None:
         if self._is_initialized:
             return
-        self.product_classifier_model = self._load_pickle("product_classifier")
         self.sentiment_model = self._load_pickle("sentiment_model")
         self.sentiment_vectorizer = self._load_pickle("sentiment_vectorizer")
         self.chatbot_model = self._load_pickle("chatbot_model")
         self.chatbot_vectorizer = self._load_pickle("chatbot_vectorizer")
         chatbot_service.load_intents(settings.INTENTS_FILE_PATH)
+        product_vision_service.initialize()
         self._is_initialized = True
         logger.info("Model pipeline initialized. component_status=%s", self.component_status())
 
     def component_status(self) -> dict[str, bool]:
         return {
-            "product_classifier": self.product_classifier_model is not None,
+            "product_vision": product_vision_service.available,
             "sentiment_model": self.sentiment_model is not None and self.sentiment_vectorizer is not None,
             "chatbot_model": self.chatbot_model is not None and self.chatbot_vectorizer is not None,
             "chatbot_faq": bool(chatbot_service.rule_patterns),
         }
 
     def artifact_metadata(self) -> dict[str, dict[str, str | bool]]:
-        return self._artifacts.copy()
+        return {**self._artifacts.copy(), "product_vision": product_vision_service.metadata()}
 
     def _load_pickle(self, component: str) -> Optional[Any]:
         path = settings.model_paths[component]
