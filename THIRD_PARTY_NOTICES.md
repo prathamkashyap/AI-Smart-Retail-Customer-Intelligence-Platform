@@ -166,6 +166,12 @@ Dependencies are installed from PyPI (`requirements.txt`) and npm (`frontend/pac
 - **Challenger model:** `distilbert-base-uncased` (Apache-2.0, Hugging Face) fine-tuned on the same split if selected on validation; served via ONNX Runtime int8 only if it beats the TF-IDF baseline by the approved margin within the 512 MB budget.
 - **Commercial use:** unverified — do not deploy commercially without resolving terms.
 
+### 1.6 UCI Online Retail II Dataset — CC BY 4.0
+
+- **Origin:** Daqing Chen, "Online Retail II", UCI Machine Learning Repository, DOI 10.24432/C5CG6D — https://archive.ics.uci.edu/dataset/502/online+retail+ii
+- **License:** Creative Commons Attribution 4.0 International (CC BY 4.0) — https://creativecommons.org/licenses/by/4.0/
+- **Use in this project:** UK online/wholesale retailer transaction lines (1,067,371 rows, Dec 2009 – Dec 2011) powering the operator-only `/api/v1/retail-analytics/*` endpoints (M4). It is a standalone dataset — never joined to ABO or Amazon Reviews 2023. Revenue reported is nominal GBP line totals, not profit. The raw `online_retail_II.xlsx` stays outside Git under `~/Library/Application Support/SmartRetail/m4-online-retail-ii/` (zip SHA-256 `572e3627…7bfb`, xlsx SHA-256 `bcbe73b3…2e980`).
+
 ---
 
 ## 2. Flagged / Uncertain Components (Excluded From Public Redistribution)

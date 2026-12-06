@@ -17,7 +17,7 @@ from app.models.schemas import HealthResponse, ReadinessResponse
 from app.observability import request_id_context
 from app.pipeline import pipeline
 from app.request_limits import InferenceBodyLimitMiddleware
-from app.routers import chatbot, customers, dashboard, nlp, vision
+from app.routers import chatbot, customers, dashboard, nlp, retail_analytics, vision
 
 logging.basicConfig(level=settings.LOG_LEVEL, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 logger = logging.getLogger("smart_retail")
@@ -75,7 +75,7 @@ async def request_id_middleware(request: Request, call_next):
     return response
 
 
-for router in (vision.router, nlp.router, chatbot.router, customers.router, dashboard.router):
+for router in (vision.router, nlp.router, chatbot.router, customers.router, dashboard.router, retail_analytics.router):
     app.include_router(router, prefix="/api/v1")
     app.include_router(router, include_in_schema=False)
 

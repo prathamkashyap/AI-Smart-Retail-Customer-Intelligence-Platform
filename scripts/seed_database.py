@@ -15,7 +15,7 @@ from app.config import settings
 def seed():
     if settings.ENVIRONMENT != "development":
         raise SystemExit("Demo seeding requires ENVIRONMENT=development.")
-    if schema_revision() != "20261201_01":
+    if schema_revision() != "20261206_02":
         raise SystemExit("Database is not migrated. Run scripts/migrate.py with an explicit database URL first.")
     with new_session() as db, db.begin():
         tables = (CustomerVisit, Customer, Review, ChatLog, PredictionLog)
