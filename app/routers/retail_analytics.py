@@ -213,6 +213,20 @@ def recommendation_eval(db: Session = Depends(get_db)) -> RecommendationEvalResp
     return RecommendationEvalResponse(split=meta, eval=ev)
 
 
+class DemandForecastResponse(ApiModel):
+    dataset: str = "UCI Online Retail II (UK online retailer, wholesale-heavy)"
+    note: str = ("Weekly units by ISO week (Europe/London) from sale invoices; "
+                 "revenue is nominal GBP, not profit. ~2 years of data = one "
+                 "yearly seasonality repeat; yearly patterns barely estimable.")
+    result: dict
+
+
+@router.get("/demand-forecast", response_model=DemandForecastResponse)
+def demand_forecast(db: Session = Depends(get_db)) -> DemandForecastResponse:
+    from app.services import retail_forecast as fc
+    return DemandForecastResponse(result=fc.run_demand_forecast(db))
+
+
 @router.get("/repeat-customer-rate", response_model=RepeatCustomerRateResponse)
 def repeat_customer_rate(db: Session = Depends(get_db)) -> RepeatCustomerRateResponse:
     total = db.scalar(select(func.count()).select_from(RetailTransaction)) or 0
