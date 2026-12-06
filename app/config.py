@@ -22,6 +22,14 @@ class Settings(BaseSettings):
     PUBLIC_INFERENCE_RATE_LIMIT: int = 30
     PUBLIC_INFERENCE_RATE_WINDOW_SECONDS: int = 60
     NLTK_DATA_DIR: str | None = None
+    VISION_MODEL_ID: str = "mobilenet_v3_small-imagenet1k-v1-onnx"
+    VISION_MODEL_PATH: str | None = None
+    VISION_MODEL_SHA256: str | None = None
+    VISION_CATALOG_INDEX_PATH: str | None = None
+    VISION_CATALOG_INDEX_SHA256: str | None = None
+    VISION_CATALOG_MANIFEST_PATH: str | None = None
+    VISION_REJECTION_THRESHOLD: float = 0.55
+    VISION_SEARCH_MIN_SIMILARITY: float = 0.65
 
     # Base directories
     BASE_DIR: str = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -29,7 +37,6 @@ class Settings(BaseSettings):
     DATA_DIR: str = os.path.join(BASE_DIR, "data")
 
     # Model file paths
-    PRODUCT_CLASSIFIER_PATH: str = os.path.join(MODEL_DIR, "product_classifier.pkl")
     SENTIMENT_MODEL_PATH: str = os.path.join(MODEL_DIR, "sentiment_model.pkl")
     SENTIMENT_VECTORIZER_PATH: str = os.path.join(MODEL_DIR, "sentiment_vectorizer.pkl")
     CHATBOT_MODEL_PATH: str = os.path.join(MODEL_DIR, "chatbot_model.pkl")
@@ -54,7 +61,6 @@ class Settings(BaseSettings):
     @property
     def model_paths(self) -> dict[str, Path]:
         return {
-            "product_classifier": Path(self.PRODUCT_CLASSIFIER_PATH),
             "sentiment_model": Path(self.SENTIMENT_MODEL_PATH),
             "sentiment_vectorizer": Path(self.SENTIMENT_VECTORIZER_PATH),
             "chatbot_model": Path(self.CHATBOT_MODEL_PATH),

@@ -23,6 +23,13 @@ __pycache__/
 # Models (optional if too large)
 *.h5
 *.pt
+*.pth
+*.onnx
+*.npz
+# M2 generated catalog manifest (derived ABO artifact, provisioned externally)
+app/models/vision_catalog_manifest.json
+datasets/
+artifacts/
 
 # macOS
 .DS_Store
@@ -42,3 +49,8 @@ build/
 
 # Cache
 .pytest_cache/
+
+# Playwright
+frontend/test-results/
+frontend/playwright-report/
+frontend/blob-report/
