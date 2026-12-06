@@ -19,7 +19,7 @@ MIGRATE = ROOT / "scripts" / "migrate.py"
 
 
 def _disposable_database() -> tuple[Path, str]:
-    descriptor, name = tempfile.mkstemp(prefix="smart-retail-m1-migration-test-", dir="/private/tmp")
+    descriptor, name = tempfile.mkstemp(prefix="smart-retail-m1-migration-test-", dir=tempfile.gettempdir())
     os.close(descriptor)
     path = Path(name)
     return path, f"sqlite:///{path}"
