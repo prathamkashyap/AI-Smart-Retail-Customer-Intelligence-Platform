@@ -26,7 +26,7 @@ from app.pipeline import pipeline
 @pytest.fixture(scope="session")
 def test_engine():
     snapshot = artifact_snapshot()
-    descriptor, database_path = tempfile.mkstemp(prefix="smart-retail-m1-pytest-", dir="/private/tmp")
+    descriptor, database_path = tempfile.mkstemp(prefix="smart-retail-m1-pytest-", dir=tempfile.gettempdir())
     os.close(descriptor)
     url = f"sqlite:///{database_path}"
     script = Path(__file__).resolve().parents[1] / "scripts" / "migrate.py"
