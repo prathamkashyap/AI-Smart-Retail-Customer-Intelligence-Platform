@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_ROOT = import.meta.env.VITE_API_URL || '';
+const API_ROOT = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
 const API_BASE_URL = `${API_ROOT}/api/v1`;
 
 const apiClient = axios.create({

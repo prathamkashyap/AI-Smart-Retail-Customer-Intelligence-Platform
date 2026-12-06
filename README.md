@@ -30,7 +30,7 @@ npm ci
 npm run dev
 ```
 
-Vite development requests use the local proxy. The checked-in production environment points at the hosted API. Use `VITE_API_URL=/api npm run build` for a local production preview. Keep all operator credentials out of `VITE_*` variables and frontend files. [Local UI](http://localhost:3000) · [Local API documentation](http://127.0.0.1:8000/docs)
+Vite development requests use the local `/api` proxy without requiring `VITE_API_URL` or production credentials. Hosted deployment is currently pending (legacy deployment URLs are retired; fresh Render and Vercel resources are deferred to M6). For future production builds, supply `VITE_API_URL` via build-time environment variables, or use `VITE_API_URL=/api npm run build` for a local production preview. Keep all operator credentials out of `VITE_*` variables and frontend files. [Local UI](http://localhost:3000) · [Local API documentation](http://127.0.0.1:8000/docs)
 
 The app uses three hash-verified, bundled NLTK archives without downloading on startup. By default they are copied into an owner-only local cache; `NLTK_DATA_DIR` may instead point to an owner-only pre-provisioned directory containing the documented archives. The group-writable repository tree is never used as an NLTK runtime path.
 
@@ -77,6 +77,10 @@ docker compose config --quiet
 See the [baseline audit](docs/audit/baseline-audit.md), [risk register](docs/audit/risk-register.md), [V2 architecture](docs/architecture-v2.md), [roadmap](docs/roadmap-v2.md), and [acceptance criteria](docs/acceptance-criteria.md). Review the [deployment and key rotation checklist](docs/audit/risk-register.md#deployment-and-key-rotation) before exposing this revision publicly.
 
 M1 references: [migration guide](docs/database/migrations.md), [API contracts](docs/api/contracts.md), and [deployment checklist](docs/security/deployment-checklist.md).
+
+## Licensing and Third-Party Notices
+
+This repository does **not** carry a blanket open-source license; rights and provenance for the baseline codebase, bundled NLTK corpora (`stopwords`, `punkt`, `punkt_tab`), legacy model pickles, and starter assets remain unestablished or restricted. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for preserved third-party licenses (including the Intel License Agreement for the Haar Cascade and the Princeton WordNet 3.0 License), runtime font attribution, dependency licenses, and redistribution exclusions.
 
 ## Author
 
