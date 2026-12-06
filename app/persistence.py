@@ -21,7 +21,7 @@ def record_chat(message: str, response: str, intent: str, confidence: float) -> 
             prediction_type="chatbot_intent",
             category=intent,
             confidence=confidence,
-            model_component="chatbot_model",
+            model_component="chatbot_kb",
         ))
 
 

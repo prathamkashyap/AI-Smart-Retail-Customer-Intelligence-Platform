@@ -1,130 +1,158 @@
 import json
 import logging
 import random
-from typing import Dict, Any, List, Optional, Tuple
+import re
+from typing import Any, Dict, List, Optional
+
 from app.services.nlp_service import nlp_service
 
 logger = logging.getLogger("chatbot_service")
 
+# BM25 score at or above this threshold produces an answer; below it the
+# assistant abstains. Tuned on the authored eval query set (see
+# docs/milestones/m3-*.md / audit bundle), not on user data.
+# Tuned on the authored eval query set (assistant_eval.json /
+# assistant_metrics.json in the M3 audit bundle): the KB is tiny (20 entries)
+# so BM25 scores are small; 0.5 is the lowest swept value and the metrics are
+# identical across the 0–2.47 plateau.
+DEFAULT_ABSTAIN_THRESHOLD = 0.5
+
+_TOKEN_RE = re.compile(r"[a-z0-9]+")
+
+
+def _norm(token: str) -> str:
+    """Light plural normalization so 'hours' (KB) matches 'hour' (lemmatized
+    query). Conservative: keeps ss/us/is endings intact."""
+    if len(token) > 3 and token.endswith("s") and not token.endswith(("ss", "us", "is")):
+        return token[:-1]
+    return token
+
+
+def _tokenize(text: str) -> List[str]:
+    return [_norm(t) for t in _TOKEN_RE.findall((text or "").lower())]
+
 
 class HybridChatbotService:
+    """Versioned knowledge-base assistant.
+
+    Retrieval is BM25 over KB entry title+tags+body. Answers are returned only
+    when the top score clears the abstention threshold; every answer carries
+    ``citations`` with resolvable ``kb_id`` values. The legacy TF-IDF intent
+    classifier and loose substring rules were removed in M3 — ``model`` /
+    ``vectorizer`` parameters are accepted for call-site compatibility and
+    ignored.
+    """
 
     def __init__(self):
-        self.intents_data: Dict[str, Any] = {"intents": []}
-        self.rule_patterns: List[Tuple[str, List[str], List[str]]] = []
+        self.kb_version: Optional[str] = None
+        self.entries: List[Dict[str, Any]] = []
+        self._bm25 = None
+        self._corpus_tokens: List[List[str]] = []
 
-    def load_intents(self, intents_file_path: str):
-        """Loads intents from JSON file into memory for rule matching and ML fallback."""
+    @property
+    def kb_entries(self) -> int:
+        return len(self.entries)
+
+    def load_kb(self, kb_file_path: str) -> None:
+        """Loads the versioned knowledge base and builds the BM25 index."""
         try:
-            with open(intents_file_path, "r", encoding="utf-8") as f:
-                self.intents_data = json.load(f)
-
-            self.rule_patterns = []
-            for intent in self.intents_data.get("intents", []):
-                tag = intent["tag"]
-                patterns = [p.lower() for p in intent["patterns"]]
-                responses = intent["responses"]
-                self.rule_patterns.append((tag, patterns, responses))
-            logger.info(f"Loaded {len(self.rule_patterns)} intents successfully.")
+            with open(kb_file_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            entries = data.get("entries", [])
+            if not entries:
+                raise ValueError("knowledge base contains no entries")
+            self.kb_version = data.get("kb_version", "unknown")
+            self.entries = entries
+            # Field-weighted corpus: title terms count 3x, tags 2x, body 1x,
+            # so routing prefers entries whose title/tags match the query.
+            self._corpus_tokens = [
+                _tokenize(e.get("title", "")) * 3
+                + _tokenize(" ".join(e.get("tags", []))) * 2
+                + _tokenize(e.get("body", ""))
+                for e in entries
+            ]
+            from rank_bm25 import BM25Okapi
+            self._bm25 = BM25Okapi(self._corpus_tokens)
+            # Stock BM25Okapi idf hits exactly 0 for terms in ~half the docs
+            # (and floors negatives at epsilon*avg_idf), which silently
+            # zeroes ranking on this tiny corpus. Use the always-positive
+            # Robertson (+1) form instead.
+            import math
+            doc_freq = {}
+            for doc in self._corpus_tokens:
+                for tok in set(doc):
+                    doc_freq[tok] = doc_freq.get(tok, 0) + 1
+            for tok, freq in doc_freq.items():
+                self._bm25.idf[tok] = math.log(
+                    1 + (self._bm25.corpus_size - freq + 0.5) / (freq + 0.5)
+                )
+            logger.info("Loaded KB %s with %d entries.", self.kb_version, len(entries))
         except Exception as e:
-            logger.error(f"Failed to load intents JSON: {e}")
+            logger.error("Failed to load knowledge base %s: %s", kb_file_path, e)
+            self._bm25 = None
+            self.entries = []
+            self.kb_version = None
 
     def generate_response(
         self,
         user_message: str,
         model: Optional[Any] = None,
         vectorizer: Optional[Any] = None,
-        confidence_threshold: float = 0.40,
+        confidence_threshold: float = DEFAULT_ABSTAIN_THRESHOLD,
     ) -> Dict[str, Any]:
-        """
-        Hybrid Chatbot execution:
-        1. Rule-based exact keyword match check
-        2. ML Intent Classifier
-        3. Fallback response for low confidence
-        """
         if not user_message or not user_message.strip():
             return {
                 "user_message": user_message,
                 "bot_response": "Please enter a valid message.",
                 "intent": "empty_input",
                 "confidence": 1.0,
+                "citations": [],
+                "abstained": False,
             }
 
-        prep = nlp_service.preprocess_text(user_message)
-        clean_text = prep["clean_text"]
-        raw_lower = user_message.lower().strip()
+        if self._bm25 is None or not self.entries:
+            return self._abstain(user_message, "Knowledge base unavailable.")
 
-        # Step 1: Rule-based exact / keyword matching
-        rule_result = self._check_rule_match(raw_lower, prep["tokens"])
-        if rule_result is not None:
-            intent_tag, response, confidence = rule_result
-            return {
-                "user_message": user_message,
-                "bot_response": response,
-                "intent": intent_tag,
-                "confidence": round(confidence, 4),
-            }
+        query_tokens = _tokenize(nlp_service.preprocess_text(user_message)["clean_text"] or user_message)
+        if not query_tokens:
+            return self._abstain(user_message, "Please rephrase your question.")
 
-        # Step 2: ML Model Classification
-        if model is not None and vectorizer is not None and clean_text:
-            try:
-                vec = vectorizer.transform([clean_text])
-                probs = model.predict_proba(vec)[0]
-                best_idx = int(probs.argmax())
-                intent_tag = str(model.classes_[best_idx])
-                confidence = float(probs[best_idx])
+        scores = self._bm25.get_scores(query_tokens)
+        best_idx = int(scores.argmax())
+        best_score = float(scores[best_idx])
 
-                if confidence >= confidence_threshold:
-                    response = self._get_response_for_intent(intent_tag)
-                    return {
-                        "user_message": user_message,
-                        "bot_response": response,
-                        "intent": intent_tag,
-                        "confidence": round(confidence, 4),
-                    }
-            except Exception as e:
-                logger.error(f"Error in ML Chatbot classification: {e}")
+        if best_score < confidence_threshold:
+            return self._abstain(user_message, best_score)
 
-        # Step 3: Fallback response
-        fallback_responses = [
-            "I'm sorry, I didn't quite understand that. Could you please rephrase your request? You can ask about store hours, shipping, returns, refunds, or product availability!",
-            "Thank you for contacting Smart Retail! I am not sure about that specific question. Please contact our support team at support@smartretail.com for further assistance.",
-            "I'm still learning! Try asking me things like 'What is your return policy?' or 'What are your store hours?'"
+        entry = self.entries[best_idx]
+        # Confidence is a normalized retrieval score in [0,1]; the raw BM25
+        # score remains available via the abstention threshold comparison.
+        confidence = min(0.99, 0.5 + best_score / (best_score + 8.0))
+        return {
+            "user_message": user_message,
+            "bot_response": entry.get("body", ""),
+            "intent": entry.get("intent", entry.get("kb_id", "kb_match")),
+            "confidence": round(confidence, 4),
+            "citations": [{"kb_id": entry["kb_id"], "title": entry.get("title", "")}],
+            "abstained": False,
+        }
+
+    def _abstain(self, user_message: str, detail: Any = None) -> Dict[str, Any]:
+        fallbacks = [
+            "I don't have that information in the Smart Retail help center. "
+            "You can ask about store hours, returns, refunds, shipping, order "
+            "tracking, payments, products, discounts, or warranties.",
+            "I'm not sure about that one. Please try rephrasing, or contact "
+            "support at support@smartretail.example with your order number.",
         ]
         return {
             "user_message": user_message,
-            "bot_response": random.choice(fallback_responses),
+            "bot_response": random.choice(fallbacks),
             "intent": "unknown_query",
             "confidence": 0.20,
+            "citations": [],
+            "abstained": True,
         }
-
-    def _check_rule_match(
-        self, raw_lower: str, tokens: List[str]
-    ) -> Optional[Tuple[str, str, float]]:
-        """Scans loaded rule patterns for direct string matches or keyword triggers."""
-        token_set = set(tokens)
-        
-        for tag, patterns, responses in self.rule_patterns:
-            for pat in patterns:
-                # Direct substring match
-                if pat in raw_lower or raw_lower in pat:
-                    resp = random.choice(responses)
-                    return tag, resp, 0.95
-
-                # High keyword overlap
-                pat_tokens = set(pat.split())
-                if len(pat_tokens) >= 2 and len(pat_tokens.intersection(token_set)) >= len(pat_tokens) - 1:
-                    resp = random.choice(responses)
-                    return tag, resp, 0.88
-
-        return None
-
-    def _get_response_for_intent(self, intent_tag: str) -> str:
-        """Retrieves random response corresponding to given intent tag."""
-        for tag, patterns, responses in self.rule_patterns:
-            if tag == intent_tag:
-                return random.choice(responses)
-        return "Thank you for reaching out! How else can I assist you?"
 
 
 chatbot_service = HybridChatbotService()

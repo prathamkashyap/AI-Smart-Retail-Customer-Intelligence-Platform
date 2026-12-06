@@ -1,0 +1,323 @@
+{
+  "format_version": 1,
+  "kb_version": "v1",
+  "description": "Fictional Smart Retail demo store knowledge base. All answers describe a fictional store and are for demonstration only.",
+  "entries": [
+    {
+      "kb_id": "KB-V1-GREETING",
+      "intent": "greeting",
+      "title": "Greeting",
+      "tags": [
+        "hello",
+        "hi",
+        "hey",
+        "greetings",
+        "morning",
+        "afternoon"
+      ],
+      "body": "Hello! Welcome to Smart Retail. How can I help you today?",
+      "source_url": null
+    },
+    {
+      "kb_id": "KB-V1-FAREWELL",
+      "intent": "farewell",
+      "title": "Farewell",
+      "tags": [
+        "bye",
+        "goodbye",
+        "see you",
+        "thanks",
+        "thank you",
+        "farewell"
+      ],
+      "body": "Thank you for visiting Smart Retail! Have a great day, and feel free to come back anytime.",
+      "source_url": null
+    },
+    {
+      "kb_id": "KB-V1-HOURS",
+      "intent": "store_hours",
+      "title": "Store hours",
+      "tags": [
+        "hours",
+        "opening",
+        "open",
+        "timing",
+        "when",
+        "close",
+        "schedule"
+      ],
+      "body": "Our fictional demo store is open Monday to Saturday from 9:00 AM to 9:00 PM, and Sunday from 10:00 AM to 8:00 PM. Holiday hours may vary; please check the storefront notice.",
+      "source_url": null
+    },
+    {
+      "kb_id": "KB-V1-RETURNS",
+      "intent": "returns",
+      "title": "Return policy",
+      "tags": [
+        "return",
+        "returns",
+        "return policy",
+        "exchange",
+        "refund policy",
+        "send back",
+        "policy",
+        "product",
+        "item",
+        "merchandise"
+      ],
+      "body": "You can return most items within 30 days of delivery for a full refund to your original payment method. Items must be unused, in original packaging, and include the receipt or order confirmation. Final-sale and personalized items are not returnable. Start a return from your order page or visit the service desk with your receipt.",
+      "source_url": null
+    },
+    {
+      "kb_id": "KB-V1-REFUNDS",
+      "intent": "refunds",
+      "title": "Refund timing",
+      "tags": [
+        "refund",
+        "money back",
+        "reimburse",
+        "when",
+        "status"
+      ],
+      "body": "Once we receive and inspect your returned item, refunds are issued within 5-7 business days to the original payment method. Bank processing can add a few extra days. You will receive an email confirmation when the refund is issued.",
+      "source_url": null
+    },
+    {
+      "kb_id": "KB-V1-SHIPPING",
+      "intent": "shipping",
+      "title": "Shipping charges and delivery time",
+      "tags": [
+        "shipping",
+        "delivery",
+        "charges",
+        "cost",
+        "time",
+        "how long",
+        "arrive"
+      ],
+      "body": "Standard shipping is free on orders over $50 and costs $5.99 otherwise. Standard delivery takes 3-5 business days; express delivery takes 1-2 business days for $12.99. Delivery estimates are shown at checkout before you pay.",
+      "source_url": null
+    },
+    {
+      "kb_id": "KB-V1-ORDER-STATUS",
+      "intent": "order_status",
+      "title": "Order tracking",
+      "tags": [
+        "order",
+        "order status",
+        "order number",
+        "my order",
+        "track",
+        "tracking",
+        "package",
+        "where",
+        "status",
+        "delivery update",
+        "shipment"
+      ],
+      "body": "You can track any order from the 'Orders' page using your order number, or via the tracking link in your shipping confirmation email. Status updates include confirmed, packed, shipped, out for delivery, and delivered.",
+      "source_url": null
+    },
+    {
+      "kb_id": "KB-V1-PAYMENT",
+      "intent": "payment",
+      "title": "Payment methods",
+      "tags": [
+        "payment",
+        "pay",
+        "credit card",
+        "debit",
+        "paypal",
+        "apple pay",
+        "cash",
+        "methods"
+      ],
+      "body": "We accept all major credit and debit cards (Visa, Mastercard, Amex), PayPal, Apple Pay, Google Pay, and gift cards. In-store we also accept cash. All online payments are processed over encrypted connections.",
+      "source_url": null
+    },
+    {
+      "kb_id": "KB-V1-PRODUCTS",
+      "intent": "product_inquiry",
+      "title": "Product availability",
+      "tags": [
+        "product",
+        "stock",
+        "availability",
+        "shoes",
+        "clothes",
+        "electronics",
+        "grocery",
+        "bags",
+        "sell",
+        "categories"
+      ],
+      "body": "Our catalog covers Shoes, Clothes, Electronics, Groceries, and Bags. Use the Product Classifier demo to identify an item from a photo, or browse categories on the storefront. Stock levels update in real time; items marked 'low stock' may sell out quickly.",
+      "source_url": null
+    },
+    {
+      "kb_id": "KB-V1-DISCOUNTS",
+      "intent": "discounts",
+      "title": "Discounts and loyalty rewards",
+      "tags": [
+        "discount",
+        "sale",
+        "promo",
+        "coupon",
+        "code",
+        "loyalty",
+        "rewards",
+        "deal"
+      ],
+      "body": "Members of the free Smart Retail loyalty program earn 1 point per dollar spent, redeemable for discounts on future purchases. Seasonal sales and promo codes are announced in the storefront banner and by email. Enter a promo code at checkout before payment.",
+      "source_url": null
+    },
+    {
+      "kb_id": "KB-V1-WARRANTY",
+      "intent": "warranty",
+      "title": "Warranty and defects",
+      "tags": [
+        "warranty",
+        "defect",
+        "broken",
+        "damaged",
+        "guarantee",
+        "repair",
+        "replace"
+      ],
+      "body": "Most electronics carry a 1-year limited warranty covering manufacturing defects. If an item arrives damaged or stops working within the warranty period, contact support with your order number and photos of the issue. We will repair, replace, or refund at our discretion.",
+      "source_url": null
+    },
+    {
+      "kb_id": "KB-V1-CANCELLATION",
+      "intent": "cancellation",
+      "title": "Order cancellation",
+      "tags": [
+        "cancel",
+        "cancellation",
+        "stop order",
+        "void"
+      ],
+      "body": "Orders can be cancelled free of charge until they are marked 'packed'. After packing, use the return policy instead. To cancel, open the order from your Orders page and select 'Cancel order', or contact support with your order number.",
+      "source_url": null
+    },
+    {
+      "kb_id": "KB-V1-PASSWORD",
+      "intent": "account",
+      "title": "Account and password help",
+      "tags": [
+        "account",
+        "password",
+        "login",
+        "sign in",
+        "reset",
+        "email",
+        "profile"
+      ],
+      "body": "Use 'Forgot password' on the sign-in page to receive a reset link by email. If you cannot access your email, contact support with the address on the account. We never ask for your password by phone or chat.",
+      "source_url": null
+    },
+    {
+      "kb_id": "KB-V1-CONTACT",
+      "intent": "contact",
+      "title": "Contacting support",
+      "tags": [
+        "contact",
+        "support",
+        "help",
+        "phone",
+        "email",
+        "human",
+        "agent",
+        "complaint"
+      ],
+      "body": "You can reach our support team at support@smartretail.example or by phone at 1-800-SMART-RETAIL during store hours. For order-specific issues, include your order number so we can help faster. This is a fictional demo store; no real support channel exists.",
+      "source_url": null
+    },
+    {
+      "kb_id": "KB-V1-PRICING",
+      "intent": "pricing",
+      "title": "Price matching",
+      "tags": [
+        "price match",
+        "price",
+        "competitor",
+        "cheaper",
+        "negotiation"
+      ],
+      "body": "We match verified lower prices from major retailers on identical in-stock items. Bring or send proof of the lower price within 14 days of purchase and we will refund the difference. Price-match requests are handled by the service desk.",
+      "source_url": null
+    },
+    {
+      "kb_id": "KB-V1-GIFT",
+      "intent": "gifting",
+      "title": "Gifts and gift cards",
+      "tags": [
+        "gift",
+        "gift card",
+        "present",
+        "wrapping",
+        "occasion"
+      ],
+      "body": "Gift cards are available in any amount from $10 to $500 and never expire. Orders can be gift-wrapped for $3.99 and shipped directly to the recipient with a personal message. Gift receipts are available at checkout.",
+      "source_url": null
+    },
+    {
+      "kb_id": "KB-V1-PICKUP",
+      "intent": "pickup",
+      "title": "Click and collect pickup",
+      "tags": [
+        "pickup",
+        "collect",
+        "click and collect",
+        "in store",
+        "curbside"
+      ],
+      "body": "Choose 'Store pickup' at checkout to collect your order at no extra charge. Most orders are ready within 2 hours during store hours; you will get an email when it is ready. Bring your order number and a photo ID.",
+      "source_url": null
+    },
+    {
+      "kb_id": "KB-V1-DAMAGED",
+      "intent": "damaged_item",
+      "title": "Item arrived damaged",
+      "tags": [
+        "damaged",
+        "broken",
+        "arrived",
+        "crushed",
+        "defective",
+        "wrong item"
+      ],
+      "body": "We're sorry your item arrived damaged. Take photos of the item and packaging, then start a return or replacement from your Orders page within 48 hours of delivery. Damaged-item replacements ship free and do not require returning the original packaging.",
+      "source_url": null
+    },
+    {
+      "kb_id": "KB-V1-SUBSCRIPTION",
+      "intent": "subscription",
+      "title": "Subscriptions and auto-replenish",
+      "tags": [
+        "subscription",
+        "auto",
+        "replenish",
+        "recurring",
+        "monthly"
+      ],
+      "body": "Our auto-replenish option reships household and grocery staples on a schedule you choose (2, 4, 6, 8, or 12 weeks) with a 10% discount on every shipment. Manage or cancel subscriptions anytime from your account page.",
+      "source_url": null
+    },
+    {
+      "kb_id": "KB-V1-CARE",
+      "intent": "product_care",
+      "title": "Product care instructions",
+      "tags": [
+        "care",
+        "wash",
+        "clean",
+        "instructions",
+        "maintain",
+        "use"
+      ],
+      "body": "Care instructions are on each product's detail page and packaging. As a general rule: machine-wash clothing on cold and air-dry when possible, keep electronics dry, and avoid abrasive cleaners on bags and shoes. If instructions are missing, contact support with the product name.",
+      "source_url": null
+    }
+  ]
+}

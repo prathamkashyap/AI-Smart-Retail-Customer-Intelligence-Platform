@@ -115,6 +115,24 @@ const SentimentAnalysis = () => {
                   </div>
                 </div>
 
+                {result.aspects && result.aspects.length > 0 && (
+                  <div className="space-y-2">
+                    <span className="text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider block">
+                      Aspect Mentions ({result.aspects.length})
+                    </span>
+                    <div className="flex flex-wrap gap-2 p-3 rounded-xl bg-[var(--bg-input)] border border-[var(--border-color)]">
+                      {result.aspects.map((a, idx) => (
+                        <span key={idx} className="px-2.5 py-1 rounded-lg bg-purple-500/10 border border-purple-500/20 text-purple-300 font-mono text-xs">
+                          {a.aspect}{a.aspect_sentiment ? `: ${a.aspect_sentiment}` : ' (unlabelled)'}
+                        </span>
+                      ))}
+                    </div>
+                    <p className="text-[10px] text-[var(--text-secondary)]">
+                      Aspect sentiment is shown only when a single aspect is detected; otherwise it is abstained (unlabelled).
+                    </p>
+                  </div>
+                )}
+
                 <div className="space-y-2">
                   <span className="text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider block">
                     Cleaned Tokens ({result.clean_tokens.length})
