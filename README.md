@@ -5,8 +5,8 @@ An experimental retail intelligence application built with FastAPI, SQLAlchemy, 
 | Demo | Current implementation |
 | --- | --- |
 | Product classification and visual search | Frozen ImageNet-pretrained MobileNetV2 backbone exported to ONNX, served via `onnxruntime` with a checksum-verified catalog index and a linear head trained on the Amazon Berkeley Objects (ABO, CC BY 4.0) dataset. Artifacts live outside Git under `app/models/`; without them the routes return HTTP 503 rather than use any synthetic fallback. |
-| Review sentiment | TF-IDF and logistic regression trained on 26 authored examples, with a lexicon fallback. |
-| Store FAQ | Phrase and keyword rules, with a TF-IDF intent classifier trained on the patterns in `data/intents.json`. The answers describe a fictional store. |
+| Review sentiment | TF-IDF (1–3gram) + logistic regression with balanced class weights, trained on the Amazon Reviews 2023 dataset (60k/7.5k/7.5k `parent_asin`-grouped split, negation-preserving preprocessing). Measured test macro-F1 0.725 / accuracy 0.870 — below the 0.80 target; see `docs/models/sentiment-m3.md`. |
+| Store FAQ | Versioned BM25 knowledge base (`data/kb/v1/`) with cited answers and explicit abstention below a score threshold. The answers describe a fictional store. |
 
 Customer biometric enrollment and identification are disabled. The browser supports anonymous inference without storing submissions in the application database. Stored analytics and inference logging are operator functions.
 
@@ -30,7 +30,7 @@ npm ci
 npm run dev
 ```
 
-Vite development requests use the local `/api` proxy without requiring `VITE_API_URL` or production credentials. Hosted deployment is currently pending (legacy deployment URLs are retired; fresh Render and Vercel resources are deferred to M6). For future production builds, supply `VITE_API_URL` via build-time environment variables, or use `VITE_API_URL=/api npm run build` for a local production preview. Keep all operator credentials out of `VITE_*` variables and frontend files. [Local UI](http://localhost:3000) · [Local API documentation](http://127.0.0.1:8000/docs)
+Vite development requests use the local `/api` proxy without requiring `VITE_API_URL` or production credentials. **Live demo:** [UI](https://smart-retail-v2-ui.vercel.app) · [API](https://smart-retail-v2-api.onrender.com) (Render Free — spins down after inactivity; first request may take ~50 s). The live backend runs without `VISION_*` artifacts, so product classification/visual search return HTTP 503 there by design; anonymous sentiment, chatbot, and the operator-gated retail analytics boundary are live. For production builds, supply `VITE_API_URL` via build-time environment variables, or use `VITE_API_URL=/api npm run build` for a local production preview. Keep all operator credentials out of `VITE_*` variables and frontend files. [Local UI](http://localhost:3000) · [Local API documentation](http://127.0.0.1:8000/docs)
 
 The app uses three hash-verified, bundled NLTK archives without downloading on startup. By default they are copied into an owner-only local cache; `NLTK_DATA_DIR` may instead point to an owner-only pre-provisioned directory containing the documented archives. The group-writable repository tree is never used as an NLTK runtime path.
 
@@ -84,6 +84,8 @@ M1 references: [migration guide](docs/database/migrations.md), [API contracts](d
 M2 references: [initial audit](docs/milestones/m2-audit.md), [genuine vision contract and measured results](docs/models/vision-m2.md), and [browser smoke setup](docs/testing/browser-smoke.md).
 
 Measured M2 results (ABO test split, group-disjoint; details and caveats in `docs/models/vision-m2.md`): MobileNetV2-head test accuracy 0.977, macro-F1 0.855 (HSV+logreg baseline macro-F1 0.474); visual-search Recall@1/@5/@10 0.143/0.238/0.281 against the shipped 36k-image catalog; out-of-scope rejection 80.1% at a threshold keeping 93.2% of known items. Latency (Apple Silicon, not Render): model-only p50 17.8 ms; end-to-end p50 26.6 ms.
+
+M3/M4 references: [sentiment + assistant results](docs/models/sentiment-m3.md) and [UCI Online Retail II analytics](docs/models/retail-m4.md) — operator-only routes; measured M4 highlights: RFM over 5,942 identified customers (22.77% of lines null-customer, excluded and reported); Apriori top-200 rules 100% lift>1 on chronological holdout; recommendation eval CF-SVD P@5 0.078 vs popularity 0.042; weekly demand forecast Ridge beats seasonal-naive on aggregate WAPE (0.791 vs 0.916) with per-series fallback. Revenue is nominal GBP, not profit; ~2 years of data limits yearly seasonality.
 
 ## Licensing and Third-Party Notices
 

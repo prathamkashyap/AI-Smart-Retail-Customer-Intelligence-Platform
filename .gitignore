@@ -49,8 +49,12 @@ build/
 
 # Cache
 .pytest_cache/
+data/cache/
 
 # Playwright
 frontend/test-results/
 frontend/playwright-report/
 frontend/blob-report/
+.coverage
+coverage.xml
+htmlcov/

@@ -17,12 +17,12 @@ from app.models.schemas import HealthResponse, ReadinessResponse
 from app.observability import request_id_context
 from app.pipeline import pipeline
 from app.request_limits import InferenceBodyLimitMiddleware
-from app.routers import chatbot, customers, dashboard, nlp, vision
+from app.routers import chatbot, customers, dashboard, nlp, retail_analytics, vision
 
 logging.basicConfig(level=settings.LOG_LEVEL, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 logger = logging.getLogger("smart_retail")
 REQUEST_ID = re.compile(r"^[A-Za-z0-9_-]{8,64}$")
-HEAD_REVISION = "20261201_01"
+HEAD_REVISION = "20261206_02"
 
 
 @asynccontextmanager
@@ -75,7 +75,7 @@ async def request_id_middleware(request: Request, call_next):
     return response
 
 
-for router in (vision.router, nlp.router, chatbot.router, customers.router, dashboard.router):
+for router in (vision.router, nlp.router, chatbot.router, customers.router, dashboard.router, retail_analytics.router):
     app.include_router(router, prefix="/api/v1")
     app.include_router(router, include_in_schema=False)
 
@@ -86,11 +86,13 @@ def root() -> dict[str, str]:
 
 
 @app.get("/live", summary="Process liveness")
+@app.get("/api/v1/live", include_in_schema=False)
 def liveness() -> dict[str, str]:
     return {"status": "alive"}
 
 
 @app.get("/health", response_model=HealthResponse, summary="Model and schema health")
+@app.get("/api/v1/health", response_model=HealthResponse, include_in_schema=False)
 def health_check() -> HealthResponse:
     components = pipeline.component_status()
     revision = schema_revision()

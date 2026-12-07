@@ -39,9 +39,7 @@ class Settings(BaseSettings):
     # Model file paths
     SENTIMENT_MODEL_PATH: str = os.path.join(MODEL_DIR, "sentiment_model.pkl")
     SENTIMENT_VECTORIZER_PATH: str = os.path.join(MODEL_DIR, "sentiment_vectorizer.pkl")
-    CHATBOT_MODEL_PATH: str = os.path.join(MODEL_DIR, "chatbot_model.pkl")
-    CHATBOT_VECTORIZER_PATH: str = os.path.join(MODEL_DIR, "chatbot_vectorizer.pkl")
-    INTENTS_FILE_PATH: str = os.path.join(DATA_DIR, "intents.json")
+    CHATBOT_KB_PATH: str = os.path.join(DATA_DIR, "kb", "v1", "kb_v1.json")
 
     # Image processing defaults
     IMAGE_TARGET_SIZE: tuple[int, int] = (224, 224)
@@ -63,8 +61,6 @@ class Settings(BaseSettings):
         return {
             "sentiment_model": Path(self.SENTIMENT_MODEL_PATH),
             "sentiment_vectorizer": Path(self.SENTIMENT_VECTORIZER_PATH),
-            "chatbot_model": Path(self.CHATBOT_MODEL_PATH),
-            "chatbot_vectorizer": Path(self.CHATBOT_VECTORIZER_PATH),
         }
 
 

@@ -8,7 +8,6 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from app.inference import inference_executor
 from app.models.schemas import ChatbotRequest, ChatbotResponse
 from app.persistence import record_chat
-from app.pipeline import pipeline
 from app.security import enforce_public_inference_rate_limit, has_operator_access
 from app.services.chatbot_service import chatbot_service
 
@@ -26,8 +25,6 @@ async def chatbot_endpoint(
         result = await inference_executor.run(
             chatbot_service.generate_response,
             payload.message,
-            pipeline.chatbot_model,
-            pipeline.chatbot_vectorizer,
         )
         response = ChatbotResponse.model_validate(result)
         if authorized:
