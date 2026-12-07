@@ -16,4 +16,4 @@ EXPOSE 10000
 
 ENV PYTHONUNBUFFERED=1
 
-CMD ["sh", "-c", "if [ \"$AUTO_MIGRATE\" = \"true\" ]; then python scripts/migrate.py; fi && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
+CMD ["sh", "-c", "if [ \"$AUTO_MIGRATE\" = \"true\" ] && [ -n \"$DATABASE_URL\" ]; then python scripts/migrate.py --database-url \"$DATABASE_URL\"; fi && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
