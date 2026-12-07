@@ -1,32 +1,34 @@
-import React, { useState, useEffect } from 'react';
-import { BarChart3, Search, Download, Filter } from 'lucide-react';
-import { api } from '../services/api';
+import React, { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { BarChart3, Download, Filter, Search } from 'lucide-react';
+import { api, isUnauthorizedError } from '../services/api';
 
-const StatisticsPage = () => {
-  const pageSize = 50;
-  const [logs, setLogs] = useState([]);
-  const [page, setPage] = useState({ limit: pageSize, offset: 0, total: 0 });
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+const PAGE_SIZE = 50;
+
+const StatisticsPage: React.FC = () => {
+  const [offset, setOffset] = useState(0);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterType, setFilterType] = useState('ALL');
 
-  useEffect(() => { loadLogs(); }, []);
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['prediction-logs', PAGE_SIZE, offset],
+    queryFn: () => api.getLogs(PAGE_SIZE, offset),
+    retry: false,
+  });
 
-  const loadLogs = async (offset = 0) => {
-    try {
-      setLoading(true);
-      const data = await api.getLogs(pageSize, offset);
-      setLogs(data.items || []);
-      setPage(data.page || { limit: pageSize, offset, total: 0 });
-    }
-    catch (err) {
-      setError(err.response?.status === 401
-        ? 'Stored prediction logs require operator access through the API.'
-        : 'Could not load prediction logs from the API.');
-    }
-    finally { setLoading(false); }
-  };
+  if (error) {
+    const message = isUnauthorizedError(error)
+      ? 'Stored prediction logs require operator access through the API.'
+      : 'Could not load prediction logs from the API.';
+    return (
+      <p role="status" className="p-8 text-sm text-[var(--text-secondary)]">
+        {message}
+      </p>
+    );
+  }
+
+  const logs = data?.items || [];
+  const page = data?.page || { limit: PAGE_SIZE, offset, total: 0 };
 
   const filteredLogs = logs.filter((log) => {
     const matchesSearch =
@@ -38,8 +40,15 @@ const StatisticsPage = () => {
 
   const exportCSV = () => {
     const headers = ['ID', 'Prediction Type', 'Category/Outcome', 'Confidence', 'Created At'];
-    const rows = filteredLogs.map((l) => [l.id, l.prediction_type, l.category, `${Math.round(l.confidence * 100)}%`, l.created_at]);
-    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
+    const rows = filteredLogs.map((l) => [
+      l.id,
+      l.prediction_type,
+      l.category,
+      `${Math.round(l.confidence * 100)}%`,
+      l.created_at,
+    ]);
+    const csvContent =
+      'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement('a');
     link.setAttribute('href', encodedUri);
@@ -49,24 +58,20 @@ const StatisticsPage = () => {
     document.body.removeChild(link);
   };
 
-  if (error) {
-    return <p role="status" className="p-8 text-sm text-[var(--text-secondary)]">{error}</p>;
-  }
-
   return (
-    <div className="p-8 space-y-8 max-w-7xl mx-auto">
-      {/* Page Header Banner */}
+    <div className="p-4 lg:p-8 space-y-8 max-w-7xl mx-auto">
       <div className="p-6 rounded-2xl glass-panel bg-gradient-to-r from-emerald-900/40 via-teal-900/20 to-[var(--bg-primary)] flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-bold text-[var(--text-primary)] flex items-center gap-2">
             <BarChart3 className="w-6 h-6 text-emerald-400" />
-            System Prediction Logs & Historical Analytics
+            System Prediction Logs &amp; Historical Analytics
           </h2>
           <p className="text-xs text-[var(--text-secondary)] mt-1">
             Historical predictions from authorized requests.
           </p>
         </div>
         <button
+          type="button"
           onClick={exportCSV}
           className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl shadow-lg shadow-emerald-600/30 flex items-center gap-2 transition shrink-0"
         >
@@ -74,10 +79,8 @@ const StatisticsPage = () => {
         </button>
       </div>
 
-      {/* Filter & Search Controls */}
       <div className="p-6 rounded-2xl glass-panel space-y-6">
         <div className="flex flex-col md:flex-row gap-4 justify-between items-center">
-          {/* Search bar */}
           <div className="relative w-full md:w-80">
             <Search className="w-4 h-4 text-[var(--text-secondary)] absolute left-3.5 top-3.5" />
             <input
@@ -89,7 +92,6 @@ const StatisticsPage = () => {
             />
           </div>
 
-          {/* Filter Pills */}
           <div className="flex items-center gap-2 overflow-x-auto w-full md:w-auto">
             <span className="text-xs text-[var(--text-secondary)] font-semibold mr-1 flex items-center gap-1">
               <Filter className="w-3.5 h-3.5 text-emerald-400" /> Filter:
@@ -102,6 +104,7 @@ const StatisticsPage = () => {
             ].map((f) => (
               <button
                 key={f.id}
+                type="button"
                 onClick={() => setFilterType(f.id)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-medium transition ${
                   filterType === f.id
@@ -115,7 +118,6 @@ const StatisticsPage = () => {
           </div>
         </div>
 
-        {/* Logs Table */}
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
@@ -128,7 +130,7 @@ const StatisticsPage = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border-color)] text-[var(--text-primary)]">
-              {loading ? (
+              {isLoading ? (
                 <tr>
                   <td colSpan={5} className="py-8 text-center text-[var(--text-secondary)]">
                     Loading prediction log database...
@@ -160,20 +162,29 @@ const StatisticsPage = () => {
             </tbody>
           </table>
         </div>
-        {!loading && page.total > page.limit && (
+
+        {!isLoading && page.total > page.limit && (
           <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
-            <span>Showing {page.offset + 1}–{Math.min(page.offset + page.limit, page.total)} of {page.total}</span>
+            <span>
+              Showing {page.offset + 1}–{Math.min(page.offset + page.limit, page.total)} of {page.total}
+            </span>
             <div className="flex gap-2">
               <button
-                onClick={() => loadLogs(Math.max(0, page.offset - page.limit))}
+                type="button"
+                onClick={() => setOffset(Math.max(0, page.offset - page.limit))}
                 disabled={page.offset === 0}
                 className="px-3 py-1.5 rounded-lg bg-[var(--bg-input)] disabled:opacity-40"
-              >Previous</button>
+              >
+                Previous
+              </button>
               <button
-                onClick={() => loadLogs(page.offset + page.limit)}
+                type="button"
+                onClick={() => setOffset(page.offset + page.limit)}
                 disabled={page.offset + page.limit >= page.total}
                 className="px-3 py-1.5 rounded-lg bg-[var(--bg-input)] disabled:opacity-40"
-              >Next</button>
+              >
+                Next
+              </button>
             </div>
           </div>
         )}
