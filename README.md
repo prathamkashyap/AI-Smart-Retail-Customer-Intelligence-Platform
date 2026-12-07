@@ -85,6 +85,8 @@ M2 references: [initial audit](docs/milestones/m2-audit.md), [genuine vision con
 
 Measured M2 results (ABO test split, group-disjoint; details and caveats in `docs/models/vision-m2.md`): MobileNetV2-head test accuracy 0.977, macro-F1 0.855 (HSV+logreg baseline macro-F1 0.474); visual-search Recall@1/@5/@10 0.143/0.238/0.281 against the shipped 36k-image catalog; out-of-scope rejection 80.1% at a threshold keeping 93.2% of known items. Latency (Apple Silicon, not Render): model-only p50 17.8 ms; end-to-end p50 26.6 ms.
 
+M3/M4 references: [sentiment + assistant results](docs/models/sentiment-m3.md) and [UCI Online Retail II analytics](docs/models/retail-m4.md) — operator-only routes; measured M4 highlights: RFM over 5,942 identified customers (22.77% of lines null-customer, excluded and reported); Apriori top-200 rules 100% lift>1 on chronological holdout; recommendation eval CF-SVD P@5 0.078 vs popularity 0.042; weekly demand forecast Ridge beats seasonal-naive on aggregate WAPE (0.791 vs 0.916) with per-series fallback. Revenue is nominal GBP, not profit; ~2 years of data limits yearly seasonality.
+
 ## Licensing and Third-Party Notices
 
 This repository does **not** carry a blanket open-source license; rights and provenance for the baseline codebase, bundled NLTK corpora (`stopwords`, `punkt`, `punkt_tab`), legacy model pickles, and starter assets remain unestablished or restricted. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for preserved third-party licenses (including the Intel License Agreement for the Haar Cascade and the Princeton WordNet 3.0 License), runtime font attribution, dependency licenses, and redistribution exclusions.

@@ -157,6 +157,76 @@ def countries(db: Session = Depends(get_db)) -> CountriesResponse:
                     orders=int(r.orders or 0), lines=int(r.lines)) for r in rows])
 
 
+class RfmResponse(ApiModel):
+    dataset: str = "UCI Online Retail II (UK online retailer, wholesale-heavy)"
+    note: str = "Revenue is nominal GBP, not profit. Aggregates only — no customer-level rows."
+    meta: dict
+    quintile_segments: dict
+    kmeans: dict
+
+
+@router.get("/rfm-segmentation", response_model=RfmResponse)
+def rfm_segmentation(db: Session = Depends(get_db)) -> RfmResponse:
+    from app.services import retail_segmentation as seg
+    df, meta = seg.compute_rfm(db)
+    return RfmResponse(
+        meta=meta,
+        quintile_segments=seg.rfm_quintile_segments(df),
+        kmeans=seg.kmeans_comparison(df))
+
+
+class BasketRulesResponse(ApiModel):
+    dataset: str = "UCI Online Retail II (UK online retailer, wholesale-heavy)"
+    note: str = ("Sale invoices only; baskets = distinct stock codes per invoice. "
+                 "Association rules show co-occurrence, not causation.")
+    split: dict
+    rules: dict
+    holdout_stability: dict
+
+
+class RecommendationEvalResponse(ApiModel):
+    dataset: str = "UCI Online Retail II (UK online retailer, wholesale-heavy)"
+    note: str = "Aggregates only — no customer-level rows or customer IDs."
+    split: dict
+    eval: dict
+
+
+@router.get("/basket-rules", response_model=BasketRulesResponse)
+def basket_rules(db: Session = Depends(get_db)) -> BasketRulesResponse:
+    from app.services import retail_basket as bk
+    params = bk.HoldoutParams()
+    df = bk.load_sale_lines(db)
+    train, holdout, meta = bk.chronological_split(df)
+    train_baskets = bk.invoice_baskets(train)
+    rules = bk.apriori_rules(train_baskets, len(train_baskets), params)
+    holdout_baskets = bk.invoice_baskets(holdout)
+    stability = bk.holdout_rule_stability(rules["rules"], holdout_baskets)
+    return BasketRulesResponse(split=meta, rules=rules, holdout_stability=stability)
+
+
+@router.get("/recommendation-eval", response_model=RecommendationEvalResponse)
+def recommendation_eval(db: Session = Depends(get_db)) -> RecommendationEvalResponse:
+    from app.services import retail_basket as bk
+    df = bk.load_sale_lines(db)
+    train, holdout, meta = bk.chronological_split(df)
+    ev = bk.recommendation_eval(train, holdout, bk.HoldoutParams())
+    return RecommendationEvalResponse(split=meta, eval=ev)
+
+
+class DemandForecastResponse(ApiModel):
+    dataset: str = "UCI Online Retail II (UK online retailer, wholesale-heavy)"
+    note: str = ("Weekly units by ISO week (Europe/London) from sale invoices; "
+                 "revenue is nominal GBP, not profit. ~2 years of data = one "
+                 "yearly seasonality repeat; yearly patterns barely estimable.")
+    result: dict
+
+
+@router.get("/demand-forecast", response_model=DemandForecastResponse)
+def demand_forecast(db: Session = Depends(get_db)) -> DemandForecastResponse:
+    from app.services import retail_forecast as fc
+    return DemandForecastResponse(result=fc.run_demand_forecast(db))
+
+
 @router.get("/repeat-customer-rate", response_model=RepeatCustomerRateResponse)
 def repeat_customer_rate(db: Session = Depends(get_db)) -> RepeatCustomerRateResponse:
     total = db.scalar(select(func.count()).select_from(RetailTransaction)) or 0
