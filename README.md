@@ -30,7 +30,7 @@ npm ci
 npm run dev
 ```
 
-Vite development requests use the local `/api` proxy without requiring `VITE_API_URL` or production credentials. Hosted deployment is currently pending (legacy deployment URLs are retired; fresh Render and Vercel resources are deferred to M6). For future production builds, supply `VITE_API_URL` via build-time environment variables, or use `VITE_API_URL=/api npm run build` for a local production preview. Keep all operator credentials out of `VITE_*` variables and frontend files. [Local UI](http://localhost:3000) · [Local API documentation](http://127.0.0.1:8000/docs)
+Vite development requests use the local `/api` proxy without requiring `VITE_API_URL` or production credentials. **Live demo:** [UI](https://smart-retail-v2-ui.vercel.app) · [API](https://smart-retail-v2-api.onrender.com) (Render Free — spins down after inactivity; first request may take ~50 s). The live backend runs without `VISION_*` artifacts, so product classification/visual search return HTTP 503 there by design; anonymous sentiment, chatbot, and the operator-gated retail analytics boundary are live. For production builds, supply `VITE_API_URL` via build-time environment variables, or use `VITE_API_URL=/api npm run build` for a local production preview. Keep all operator credentials out of `VITE_*` variables and frontend files. [Local UI](http://localhost:3000) · [Local API documentation](http://127.0.0.1:8000/docs)
 
 The app uses three hash-verified, bundled NLTK archives without downloading on startup. By default they are copied into an owner-only local cache; `NLTK_DATA_DIR` may instead point to an owner-only pre-provisioned directory containing the documented archives. The group-writable repository tree is never used as an NLTK runtime path.
 
