@@ -12,8 +12,8 @@ COPY alembic.ini .
 COPY alembic ./alembic
 COPY scripts/migrate.py ./scripts/migrate.py
 
-EXPOSE 8000
+EXPOSE 10000
 
 ENV PYTHONUNBUFFERED=1
 
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["sh", "-c", "if [ \"$AUTO_MIGRATE\" = \"true\" ]; then python scripts/migrate.py; fi && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
