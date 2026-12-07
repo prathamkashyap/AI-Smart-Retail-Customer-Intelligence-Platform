@@ -103,11 +103,11 @@ const Dashboard: React.FC<DashboardProps> = ({
           </div>
         </div>
 
-        {health?.models && (
+        {health?.components && (
           <div className="p-5 rounded-2xl glass-panel space-y-3">
             <h3 className="text-sm font-bold text-[var(--text-primary)]">Live Model Availability</h3>
             <div className="flex flex-wrap gap-2">
-              {Object.entries(health.models).map(([name, ready]) => (
+              {Object.entries(health.components).map(([name, ready]) => (
                 <span
                   key={name}
                   className={`px-3 py-1 rounded-lg text-xs font-mono ${

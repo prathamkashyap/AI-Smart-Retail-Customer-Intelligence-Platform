@@ -15,7 +15,7 @@ logger = logging.getLogger("chatbot_service")
 # assistant_metrics.json in the M3 audit bundle): the KB is tiny (20 entries)
 # so BM25 scores are small; 0.5 is the lowest swept value and the metrics are
 # identical across the 0–2.47 plateau.
-DEFAULT_ABSTAIN_THRESHOLD = 0.5
+DEFAULT_ABSTAIN_THRESHOLD = 1.8
 
 _TOKEN_RE = re.compile(r"[a-z0-9]+")
 
@@ -113,7 +113,8 @@ class HybridChatbotService:
         if self._bm25 is None or not self.entries:
             return self._abstain(user_message, "Knowledge base unavailable.")
 
-        query_tokens = _tokenize(nlp_service.preprocess_text(user_message)["clean_text"] or user_message)
+        clean = nlp_service.preprocess_text(user_message)["clean_text"]
+        query_tokens = _tokenize(clean)
         if not query_tokens:
             return self._abstain(user_message, "Please rephrase your question.")
 

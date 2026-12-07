@@ -53,7 +53,7 @@ const SentimentAnalysis: React.FC<SentimentAnalysisProps> = ({ health }) => {
   const errorMessage = mutation.error
     ? getApiErrorMessage(mutation.error, 'Failed to analyze text sentiment.')
     : null;
-  const sentimentReady = health?.models?.sentiment;
+  const sentimentReady = health?.components?.sentiment_model;
 
   return (
     <div className="p-4 lg:p-8 space-y-8 max-w-7xl mx-auto">

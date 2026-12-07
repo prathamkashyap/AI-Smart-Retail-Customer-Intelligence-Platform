@@ -73,7 +73,7 @@ const ProductClassification: React.FC<ProductClassificationProps> = ({ health })
     (mutation.error ? getApiErrorMessage(mutation.error, 'Failed to classify product image.') : null);
   const result = mutation.data?.classification;
   const searchResult = mutation.data?.search;
-  const visionReady = health?.models?.product_vision;
+  const visionReady = health?.components?.product_vision;
 
   return (
     <div className="p-4 lg:p-8 space-y-8 max-w-7xl mx-auto">
