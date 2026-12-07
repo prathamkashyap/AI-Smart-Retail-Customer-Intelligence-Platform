@@ -81,6 +81,9 @@ def _quintile_scores(series: pd.Series, ascending_good: bool) -> tuple[pd.Series
     """Map values to 1..5 scores via qcut(duplicates='drop'). Returns scores
     (higher = better) and bin metadata."""
     bins = pd.qcut(series, 5, labels=False, duplicates="drop")
+    if bins.isna().all():
+        return (pd.Series(3, index=series.index),
+                {"n_bins": 0, "bin_counts": {}, "note": "constant series"})
     n_bins = int(bins.max()) + 1 if len(bins) else 0
     counts = bins.value_counts().sort_index().to_dict() if n_bins else {}
     if n_bins <= 1:
@@ -149,6 +152,11 @@ def kmeans_comparison(df: pd.DataFrame, params: RfmParams | None = None) -> dict
     from sklearn.metrics import adjusted_rand_score, silhouette_score
 
     params = params or RfmParams()
+    if len(df) == 0:
+        return {"method": "K-means on log1p+StandardScaler RFM features",
+                "n_customers": 0, "k_range": list(params.k_range),
+                "results": [], "skipped_k": list(params.k_range),
+                "note": "No identified customers."}
     X = _features(df)
     n = len(X)
     rng = np.random.RandomState(params.random_state)

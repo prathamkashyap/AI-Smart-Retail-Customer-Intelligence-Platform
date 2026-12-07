@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({ status: 'ok', models: { product_vision: true, sentiment: true, chatbot: true } }),
+      body: JSON.stringify({ status: 'ok', components: { product_vision: true, sentiment_model: true, chatbot_faq: true } }),
     });
   });
   await page.route('**/api/v1/dashboard/stats**', async (route) => {

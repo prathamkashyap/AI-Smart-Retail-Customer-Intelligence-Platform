@@ -94,7 +94,7 @@ const ChatbotPage: React.FC<ChatbotPageProps> = ({ health }) => {
     mutation.mutate(text);
   };
 
-  const chatbotReady = health?.models?.chatbot;
+  const chatbotReady = health?.components?.chatbot_faq;
 
   return (
     <div className="p-4 lg:p-8 max-w-6xl mx-auto h-[calc(100vh-6rem)] flex flex-col space-y-6">

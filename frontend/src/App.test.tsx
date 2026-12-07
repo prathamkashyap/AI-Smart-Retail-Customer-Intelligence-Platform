@@ -43,7 +43,7 @@ describe('SmartRetail M5 Frontend', () => {
     document.documentElement.classList.remove('light');
     vi.spyOn(api, 'getHealth').mockResolvedValue({
       status: 'ok',
-      models: { product_vision: true, sentiment: true, chatbot: true },
+      components: { product_vision: true, sentiment_model: true, chatbot_faq: true },
     });
     vi.spyOn(api, 'getDashboardStats').mockRejectedValue(make401());
     vi.spyOn(api, 'getRetailSummary').mockRejectedValue(make401());
@@ -53,7 +53,7 @@ describe('SmartRetail M5 Frontend', () => {
     renderApp('/');
     expect(await screen.findByText(/Stored analytics require operator access/i)).toBeInTheDocument();
     expect(await screen.findByText(/product vision: ready/i)).toBeInTheDocument();
-    expect(screen.getByText(/sentiment: ready/i)).toBeInTheDocument();
+    expect(screen.getByText(/sentiment model: ready/i)).toBeInTheDocument();
   });
 
   it('persists theme choice across renders in localStorage', async () => {

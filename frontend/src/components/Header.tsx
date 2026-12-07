@@ -39,7 +39,7 @@ const Header: React.FC<HeaderProps> = ({
     }
   };
 
-  const modelEntries = health?.models ? Object.entries(health.models) : [];
+  const modelEntries = health?.components ? Object.entries(health.components) : [];
 
   return (
     <header className="min-h-20 border-b border-[var(--border-color)] bg-[var(--bg-sidebar)]/40 backdrop-blur-md px-4 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-20 transition-colors duration-300">

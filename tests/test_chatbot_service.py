@@ -28,3 +28,10 @@ def test_chatbot_abstains_on_out_of_domain():
     assert res["citations"] == []
     assert res["intent"] == "unknown_query"
     assert len(res["bot_response"]) > 0
+
+
+def test_chatbot_abstains_on_generic_stopword_query():
+    res = chatbot_service.generate_response("What to do here?")
+    assert res["abstained"] is True
+    assert res["citations"] == []
+    assert res["intent"] == "unknown_query"

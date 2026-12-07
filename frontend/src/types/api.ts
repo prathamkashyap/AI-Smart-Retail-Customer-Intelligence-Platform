@@ -9,9 +9,11 @@ export type TabId =
 
 export interface HealthResponse {
   status: string;
+  version?: string;
+  models_loaded?: boolean;
   environment?: string;
-  database?: string;
-  models: Record<string, boolean>;
+  schema_revision?: string | null;
+  components: Record<string, boolean>;
 }
 
 export interface DailyVisitPoint {
