@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import gc
 from hashlib import sha256
 import logging
 from pathlib import Path
@@ -65,6 +66,8 @@ class ModelPipelineSingleton:
             with warnings.catch_warnings(record=True) as caught:
                 warnings.simplefilter("always")
                 model = pickle.loads(artifact_bytes)
+            del artifact_bytes
+            gc.collect()
             metadata["compatibility_warning"] = any("InconsistentVersionWarning" in str(item.message) for item in caught)
             metadata["available"] = True
             return model

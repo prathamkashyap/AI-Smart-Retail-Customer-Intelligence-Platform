@@ -166,13 +166,19 @@ class RfmResponse(ApiModel):
 
 
 @router.get("/rfm-segmentation", response_model=RfmResponse)
-def rfm_segmentation(db: Session = Depends(get_db)) -> RfmResponse:
-    from app.services import retail_segmentation as seg
-    df, meta = seg.compute_rfm(db)
-    return RfmResponse(
-        meta=meta,
-        quintile_segments=seg.rfm_quintile_segments(df),
-        kmeans=seg.kmeans_comparison(df))
+def rfm_segmentation(refresh: bool = Query(False), db: Session = Depends(get_db)) -> RfmResponse:
+    from app.services import retail_cache, retail_segmentation as seg
+
+    def _compute() -> dict:
+        df, meta = seg.compute_rfm(db)
+        return {
+            "meta": meta,
+            "quintile_segments": seg.rfm_quintile_segments(df),
+            "kmeans": seg.kmeans_comparison(df),
+        }
+
+    payload = retail_cache.get_or_compute(db, "rfm_segmentation", _compute, refresh=refresh)
+    return RfmResponse(**payload)
 
 
 class BasketRulesResponse(ApiModel):
@@ -192,25 +198,35 @@ class RecommendationEvalResponse(ApiModel):
 
 
 @router.get("/basket-rules", response_model=BasketRulesResponse)
-def basket_rules(db: Session = Depends(get_db)) -> BasketRulesResponse:
-    from app.services import retail_basket as bk
-    params = bk.HoldoutParams()
-    df = bk.load_sale_lines(db)
-    train, holdout, meta = bk.chronological_split(df)
-    train_baskets = bk.invoice_baskets(train)
-    rules = bk.apriori_rules(train_baskets, len(train_baskets), params)
-    holdout_baskets = bk.invoice_baskets(holdout)
-    stability = bk.holdout_rule_stability(rules["rules"], holdout_baskets)
-    return BasketRulesResponse(split=meta, rules=rules, holdout_stability=stability)
+def basket_rules(refresh: bool = Query(False), db: Session = Depends(get_db)) -> BasketRulesResponse:
+    from app.services import retail_basket as bk, retail_cache
+
+    def _compute() -> dict:
+        params = bk.HoldoutParams()
+        df = bk.load_sale_lines(db)
+        train, holdout, meta = bk.chronological_split(df)
+        train_baskets = bk.invoice_baskets(train)
+        rules = bk.apriori_rules(train_baskets, len(train_baskets), params)
+        holdout_baskets = bk.invoice_baskets(holdout)
+        stability = bk.holdout_rule_stability(rules["rules"], holdout_baskets)
+        return {"split": meta, "rules": rules, "holdout_stability": stability}
+
+    payload = retail_cache.get_or_compute(db, "basket_rules", _compute, refresh=refresh)
+    return BasketRulesResponse(**payload)
 
 
 @router.get("/recommendation-eval", response_model=RecommendationEvalResponse)
-def recommendation_eval(db: Session = Depends(get_db)) -> RecommendationEvalResponse:
-    from app.services import retail_basket as bk
-    df = bk.load_sale_lines(db)
-    train, holdout, meta = bk.chronological_split(df)
-    ev = bk.recommendation_eval(train, holdout, bk.HoldoutParams())
-    return RecommendationEvalResponse(split=meta, eval=ev)
+def recommendation_eval(refresh: bool = Query(False), db: Session = Depends(get_db)) -> RecommendationEvalResponse:
+    from app.services import retail_basket as bk, retail_cache
+
+    def _compute() -> dict:
+        df = bk.load_sale_lines(db)
+        train, holdout, meta = bk.chronological_split(df)
+        ev = bk.recommendation_eval(train, holdout, bk.HoldoutParams())
+        return {"split": meta, "eval": ev}
+
+    payload = retail_cache.get_or_compute(db, "recommendation_eval", _compute, refresh=refresh)
+    return RecommendationEvalResponse(**payload)
 
 
 class DemandForecastResponse(ApiModel):
@@ -222,9 +238,16 @@ class DemandForecastResponse(ApiModel):
 
 
 @router.get("/demand-forecast", response_model=DemandForecastResponse)
-def demand_forecast(db: Session = Depends(get_db)) -> DemandForecastResponse:
-    from app.services import retail_forecast as fc
-    return DemandForecastResponse(result=fc.run_demand_forecast(db))
+def demand_forecast(refresh: bool = Query(False), db: Session = Depends(get_db)) -> DemandForecastResponse:
+    from app.services import retail_cache, retail_forecast as fc
+
+    payload = retail_cache.get_or_compute(
+        db,
+        "demand_forecast",
+        lambda: {"result": fc.run_demand_forecast(db)},
+        refresh=refresh,
+    )
+    return DemandForecastResponse(**payload)
 
 
 @router.get("/repeat-customer-rate", response_model=RepeatCustomerRateResponse)

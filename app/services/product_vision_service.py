@@ -10,6 +10,7 @@ onnxruntime exclusively.
 from __future__ import annotations
 
 from dataclasses import dataclass
+import gc
 from hashlib import sha256
 import json
 import logging
@@ -148,8 +149,10 @@ class ProductVisionService:
                 raise ProductVisionUnavailable("Catalog embedding index has incompatible preprocessing.")
             if str(index["model_id"].item()) != self._model_id:
                 raise ProductVisionUnavailable("Catalog embedding index references a different model.")
-            self._embeddings = embeddings
+            self._embeddings = embeddings.astype(np.float16, copy=False)
             self._feature_dim = int(embeddings.shape[1])
+            del embeddings
+            gc.collect()
             if {"class_names", "classifier_weights", "classifier_bias"} <= set(index.files):
                 class_names = tuple(str(value) for value in index["class_names"].tolist())
                 weights = np.asarray(index["classifier_weights"], dtype=np.float32)
@@ -233,7 +236,12 @@ class ProductVisionService:
         embedding = self._embedding(image_rgb)
         if self._embeddings is None:
             raise ProductVisionUnavailable("A compatible catalog embedding index is unavailable.")
-        scores = self._embeddings @ embedding
+        total_rows = self._embeddings.shape[0]
+        scores = np.empty(total_rows, dtype=np.float32)
+        chunk_size = 4096
+        for start in range(0, total_rows, chunk_size):
+            end = min(total_rows, start + chunk_size)
+            scores[start:end] = self._embeddings[start:end].astype(np.float32) @ embedding
         ordered = np.argsort(-scores, kind="stable")[:limit]
         results = [
             {
