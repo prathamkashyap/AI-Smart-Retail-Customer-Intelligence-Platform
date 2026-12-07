@@ -49,6 +49,7 @@ build/
 
 # Cache
 .pytest_cache/
+data/cache/
 
 # Playwright
 frontend/test-results/
