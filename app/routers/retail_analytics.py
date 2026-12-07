@@ -79,10 +79,14 @@ class RetailSummaryResponse(ApiModel):
     note: str = "Revenue is nominal GBP line totals, not profit."
 
 
-def _period_expr(granularity: str):
+def _period_expr(granularity: str, db: Session):
+    if db.get_bind().dialect.name == "sqlite":
+        if granularity == "weekly":
+            return func.strftime("%Y-W%W", RetailTransaction.invoice_ts)
+        return func.date(RetailTransaction.invoice_ts)
     if granularity == "weekly":
-        return func.strftime("%Y-W%W", RetailTransaction.invoice_ts)
-    return func.date(RetailTransaction.invoice_ts)
+        return func.to_char(RetailTransaction.invoice_ts, 'IYYY-"W"IW')
+    return func.to_char(RetailTransaction.invoice_ts, "YYYY-MM-DD")
 
 
 @router.get("/summary", response_model=RetailSummaryResponse)
@@ -107,7 +111,7 @@ def retail_summary(db: Session = Depends(get_db)) -> RetailSummaryResponse:
 @router.get("/revenue-trend", response_model=RevenueTrendResponse)
 def revenue_trend(granularity: Granularity = Query("weekly"),
                   db: Session = Depends(get_db)) -> RevenueTrendResponse:
-    period = _period_expr(granularity)
+    period = _period_expr(granularity, db)
     gross = func.sum(case((RetailTransaction.doc_type == "sale",
                            RetailTransaction.line_amount), else_=0))
     net = func.sum(RetailTransaction.line_amount)
