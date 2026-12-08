@@ -89,7 +89,7 @@ M3/M4 references: [sentiment + assistant results](docs/models/sentiment-m3.md) a
 
 ## Licensing and Third-Party Notices
 
-This repository does **not** carry a blanket open-source license; rights and provenance for the baseline codebase, bundled NLTK corpora (`stopwords`, `punkt`, `punkt_tab`), legacy model pickles, and starter assets remain unestablished or restricted. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for preserved third-party licenses (including the Intel License Agreement for the Haar Cascade and the Princeton WordNet 3.0 License), runtime font attribution, dependency licenses, and redistribution exclusions.
+First-party source code in this repository is licensed under the [MIT License](LICENSE). Third-party dependencies, preserved upstream notices (including the Intel License Agreement for the Haar Cascade and the Princeton WordNet 3.0 License), runtime font attribution, dataset terms (ABO CC BY 4.0, UCI Online Retail II CC BY 4.0, Amazon Reviews 2023 research-only), and excluded components (bundled NLTK `stopwords`, `punkt`, `punkt_tab`, and legacy model/starter assets) remain governed by [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Author
 
