@@ -115,7 +115,7 @@ const RetailIntelligencePage: React.FC = () => {
 
     return (
       <div className="p-4 lg:p-8 max-w-7xl mx-auto space-y-6">
-        <div className="p-6 rounded-2xl glass-panel flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div data-tour="retail-access" className="p-6 rounded-2xl glass-panel flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-3">
             <div className="flex items-center gap-2 text-amber-400 font-bold text-base">
               <Lock className="w-5 h-5" />
@@ -138,7 +138,7 @@ const RetailIntelligencePage: React.FC = () => {
           </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div data-tour="retail-kpis" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="p-4 rounded-2xl glass-panel">
             <span className="text-xs text-[var(--text-secondary)]">Dataset Lines (2009–2011)</span>
             <p className="text-2xl font-extrabold text-[var(--text-primary)] mt-1">1,067,371</p>
@@ -161,7 +161,7 @@ const RetailIntelligencePage: React.FC = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div data-tour="retail-charts" className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="p-6 rounded-2xl glass-panel space-y-5">
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-sm font-bold text-[var(--text-primary)]">RFM Rule Quintiles (5,942 customers)</h3>

@@ -3,7 +3,7 @@ import { KeyRound, ShieldCheck, ShieldOff } from 'lucide-react';
 
 const CustomerRecognition: React.FC = () => (
   <div className="p-4 lg:p-8 max-w-7xl mx-auto space-y-6">
-    <div className="p-6 rounded-2xl glass-panel space-y-2">
+    <div data-tour="customer-status" className="p-6 rounded-2xl glass-panel space-y-2">
       <div className="flex items-center gap-2 text-amber-400 font-bold text-base">
         <ShieldOff className="w-5 h-5" />
         <h2 className="text-lg text-[var(--text-primary)]">Customer biometrics are disabled</h2>
@@ -13,7 +13,7 @@ const CustomerRecognition: React.FC = () => (
       </p>
     </div>
 
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div data-tour="customer-flow" className="grid grid-cols-1 md:grid-cols-2 gap-6">
       <div className="p-6 rounded-2xl glass-panel space-y-3">
         <div className="flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
           <ShieldCheck className="w-4 h-4 text-emerald-400" />

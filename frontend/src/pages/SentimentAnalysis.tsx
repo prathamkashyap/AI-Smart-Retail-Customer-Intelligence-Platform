@@ -87,7 +87,7 @@ const SentimentAnalysis: React.FC<SentimentAnalysisProps> = ({ health }) => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <div className="p-6 rounded-2xl glass-panel space-y-6">
+        <div data-tour="sentiment-input" className="p-6 rounded-2xl glass-panel space-y-6">
           <h3 className="text-base font-bold text-[var(--text-primary)]">Submit Customer Feedback</h3>
 
           <div className="space-y-3">
@@ -144,7 +144,7 @@ const SentimentAnalysis: React.FC<SentimentAnalysisProps> = ({ health }) => {
         </div>
 
         <div className="space-y-6">
-          <div className="p-6 rounded-2xl glass-panel space-y-4">
+          <div data-tour="sentiment-output" className="p-6 rounded-2xl glass-panel space-y-4">
             <h3 className="text-base font-bold text-[var(--text-primary)]">Sentiment Output</h3>
 
             {result ? (

@@ -309,7 +309,7 @@ const ChatbotPage: React.FC<ChatbotPageProps> = ({ health }) => {
       </div>
 
       <div className="flex-1 glass-panel rounded-2xl p-6 flex flex-col overflow-hidden">
-        <div ref={feedRef} className="flex-1 overflow-y-auto space-y-4 pr-2">
+        <div data-tour="chatbot-feed" ref={feedRef} className="flex-1 overflow-y-auto space-y-4 pr-2">
           {messages.map((m) => (
             <div key={m.id} className={`flex items-start gap-3 ${m.sender === 'user' ? 'flex-row-reverse' : ''}`}>
               <div
@@ -396,6 +396,7 @@ const ChatbotPage: React.FC<ChatbotPageProps> = ({ health }) => {
             e.preventDefault();
             handleSendMessage();
           }}
+          data-tour="chatbot-controls"
           className="mt-2 flex items-center gap-2.5 shrink-0"
         >
           <button

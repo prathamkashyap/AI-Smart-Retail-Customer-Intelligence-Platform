@@ -181,7 +181,7 @@ const ProductClassification: React.FC<ProductClassificationProps> = ({ health })
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <div className="p-6 rounded-2xl glass-panel space-y-6">
+        <div data-tour="product-upload" className="p-6 rounded-2xl glass-panel space-y-6">
           <div className="flex items-center justify-between gap-3">
             <h3 className="text-base font-bold text-[var(--text-primary)]">Upload or Capture Product Image</h3>
             <button
@@ -296,7 +296,7 @@ const ProductClassification: React.FC<ProductClassificationProps> = ({ health })
         </div>
 
         <div className="space-y-6">
-          <div className="p-6 rounded-2xl glass-panel space-y-4">
+          <div data-tour="product-results" className="p-6 rounded-2xl glass-panel space-y-4">
             <h3 className="text-base font-bold text-[var(--text-primary)]">Prediction Results</h3>
 
             {result ? (
@@ -381,7 +381,7 @@ const ProductClassification: React.FC<ProductClassificationProps> = ({ health })
             )}
           </div>
 
-          <div className="p-6 rounded-2xl glass-panel space-y-4">
+          <div data-tour="product-search" className="p-6 rounded-2xl glass-panel space-y-4">
             <h3 className="text-base font-bold text-[var(--text-primary)]">Similar catalog products</h3>
             {searchResult?.no_match ? (
               <p className="text-xs text-[var(--text-secondary)]">

@@ -135,7 +135,7 @@ const Dashboard: React.FC<DashboardProps> = ({
 
     return (
       <div className="p-4 lg:p-8 max-w-7xl mx-auto space-y-6">
-        <div className="p-6 rounded-2xl glass-panel flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div data-tour="overview-hero" className="p-6 rounded-2xl glass-panel flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
             <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-[#121625] border border-sky-400/30 text-[11px] font-mono text-sky-400">
               <span>Public Demo Mode</span>
@@ -172,7 +172,7 @@ const Dashboard: React.FC<DashboardProps> = ({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div data-tour="overview-kpis" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <StatCard
             title="Live Inference Services"
             value={components.length > 0 ? `${readyCount} / ${components.length}` : '—'}
@@ -203,7 +203,7 @@ const Dashboard: React.FC<DashboardProps> = ({
           />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div data-tour="overview-modules" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {moduleCards.map((card) => (
             <button
               key={card.id}

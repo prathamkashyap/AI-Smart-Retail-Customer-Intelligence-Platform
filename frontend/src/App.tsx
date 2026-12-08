@@ -146,7 +146,7 @@ export function App() {
 
         {state.guidedDemoOpen && (
           <GuidedDemoPanel
-            onSelectTab={(tab) => updateUrlState({ tab })}
+            activeTab={state.tab}
             onClose={() => updateUrlState({ guidedDemoOpen: false })}
           />
         )}
