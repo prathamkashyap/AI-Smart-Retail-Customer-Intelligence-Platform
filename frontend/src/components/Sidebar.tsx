@@ -74,15 +74,15 @@ const Sidebar: React.FC<SidebarProps> = ({
         <div>
           <div className="p-5 border-b border-[var(--border-color)] flex items-center justify-between gap-2">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="p-2.5 bg-gradient-to-tr from-indigo-600 to-violet-500 rounded-xl shadow-lg shadow-indigo-500/30 shrink-0">
-                <Sparkles className="w-5 h-5 text-white" />
+              <div className="p-2.5 bg-[#121625] border border-white/15 rounded-xl shadow-lg shadow-sky-500/10 shrink-0">
+                <Sparkles className="w-5 h-5 text-sky-400" />
               </div>
               {!collapsed && (
                 <div className="min-w-0">
-                  <h1 className="font-bold text-lg text-[var(--text-primary)] tracking-tight leading-none truncate">
-                    SmartRetail
+                  <h1 className="font-bold text-base font-mono text-[var(--text-primary)] tracking-tight leading-none truncate">
+                    smartretail
                   </h1>
-                  <span className="text-xs text-indigo-400 font-medium">AI Intelligence v2.0</span>
+                  <span className="text-[11px] font-mono prism-text font-semibold">v2.0 · systems</span>
                 </div>
               )}
             </div>
@@ -90,7 +90,7 @@ const Sidebar: React.FC<SidebarProps> = ({
             <button
               type="button"
               onClick={onToggleCollapse}
-              className="hidden lg:inline-flex p-1.5 rounded-lg bg-slate-500/10 hover:bg-slate-500/20 border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition"
+              className="hidden lg:inline-flex p-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition"
               aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
               title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             >
@@ -100,7 +100,7 @@ const Sidebar: React.FC<SidebarProps> = ({
             <button
               type="button"
               onClick={onCloseMobile}
-              className="lg:hidden p-1.5 rounded-lg bg-slate-500/10 text-[var(--text-secondary)]"
+              className="lg:hidden p-1.5 rounded-lg bg-white/5 text-[var(--text-secondary)]"
               aria-label="Close navigation menu"
             >
               <X className="w-4 h-4" />
@@ -121,13 +121,13 @@ const Sidebar: React.FC<SidebarProps> = ({
                   aria-current={isActive ? 'page' : undefined}
                   className={`w-full flex items-center ${
                     collapsed ? 'justify-center px-2' : 'gap-3 px-4'
-                  } py-3 rounded-xl font-medium text-sm transition-all duration-200 ${
+                  } py-2.5 rounded-xl font-medium text-sm transition-all duration-200 border ${
                     isActive
-                      ? 'bg-gradient-to-r from-indigo-600 to-indigo-700 text-white shadow-lg shadow-indigo-600/30 font-semibold'
-                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-slate-500/10'
+                      ? 'bg-[#121625] border-sky-400/40 text-white shadow-lg shadow-sky-500/10 font-semibold'
+                      : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/5 hover:border-[var(--border-color)]'
                   }`}
                 >
-                  <Icon className={`w-5 h-5 shrink-0 ${isActive ? 'text-white' : 'text-[var(--text-secondary)]'}`} />
+                  <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-sky-400' : 'text-[var(--text-secondary)]'}`} />
                   {!collapsed && <span className="truncate">{item.label}</span>}
                 </button>
               );
@@ -136,9 +136,9 @@ const Sidebar: React.FC<SidebarProps> = ({
         </div>
 
         {!collapsed && (
-          <div className="p-4 m-3 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] text-xs text-[var(--text-secondary)]">
+          <div className="p-4 m-3 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] text-xs text-[var(--text-secondary)] font-mono">
             <p className="font-semibold text-[var(--text-primary)]">FastAPI + ONNX + NLP</p>
-            <p className="mt-1">Public demos + operator analytics</p>
+            <p className="mt-1 text-[11px]">Public demos · operator auth</p>
           </div>
         )}
       </aside>

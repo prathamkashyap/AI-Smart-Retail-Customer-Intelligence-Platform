@@ -39,10 +39,14 @@ const ChatbotPage: React.FC<ChatbotPageProps> = ({ health }) => {
     },
   ]);
   const [inputText, setInputText] = useState('');
-  const chatEndRef = useRef<HTMLDivElement | null>(null);
+  const feedRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    if (messages.length <= 1) return;
+    const el = feedRef.current;
+    if (el) {
+      el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+    }
   }, [messages]);
 
   const mutation = useMutation<ChatbotResponse, Error, string>({
@@ -97,11 +101,12 @@ const ChatbotPage: React.FC<ChatbotPageProps> = ({ health }) => {
   const chatbotReady = health?.components?.chatbot_faq;
 
   return (
-    <div className="p-4 lg:p-8 max-w-6xl mx-auto h-[calc(100vh-6rem)] flex flex-col space-y-6">
-      <div className="p-6 rounded-2xl glass-panel bg-gradient-to-r from-indigo-900/40 via-purple-900/20 to-[var(--bg-primary)] shrink-0">
+    <div className="p-4 lg:p-8 max-w-6xl mx-auto min-h-[34rem] h-[calc(100vh-7rem)] flex flex-col space-y-5">
+      <div className="p-5 rounded-2xl glass-panel shrink-0 relative overflow-hidden">
+        <div className="prism-hairline absolute top-0 left-0 right-0" />
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-xl font-bold text-[var(--text-primary)] flex items-center gap-2">
-            <BotMessageSquare className="w-6 h-6 text-indigo-400" />
+            <BotMessageSquare className="w-6 h-6 text-sky-400" />
             Smart Retail FAQ Assistant (BM25 Knowledge Base + Abstention)
           </h2>
           {typeof chatbotReady === 'boolean' && (
@@ -122,14 +127,14 @@ const ChatbotPage: React.FC<ChatbotPageProps> = ({ health }) => {
       </div>
 
       <div className="flex-1 glass-panel rounded-2xl p-6 flex flex-col overflow-hidden">
-        <div className="flex-1 overflow-y-auto space-y-4 pr-2">
+        <div ref={feedRef} className="flex-1 overflow-y-auto space-y-4 pr-2">
           {messages.map((m) => (
             <div key={m.id} className={`flex items-start gap-3 ${m.sender === 'user' ? 'flex-row-reverse' : ''}`}>
               <div
                 className={`p-2.5 rounded-full shrink-0 ${
                   m.sender === 'user'
-                    ? 'bg-indigo-600 text-white'
-                    : 'bg-purple-600/30 text-purple-300 border border-purple-500/30'
+                    ? 'bg-sky-500/20 text-sky-300 border border-sky-400/30'
+                    : 'bg-purple-500/15 text-purple-300 border border-purple-500/30'
                 }`}
               >
                 {m.sender === 'user' ? <User className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
@@ -139,7 +144,7 @@ const ChatbotPage: React.FC<ChatbotPageProps> = ({ health }) => {
                 <div
                   className={`p-4 rounded-2xl text-sm leading-relaxed ${
                     m.sender === 'user'
-                      ? 'bg-gradient-to-r from-indigo-600 to-indigo-700 text-white rounded-tr-none shadow-md shadow-indigo-600/20'
+                      ? 'bg-[#121625] border border-sky-400/35 text-white rounded-tr-none'
                       : 'bg-[var(--bg-input)] text-[var(--text-primary)] border border-[var(--border-color)] rounded-tl-none'
                   }`}
                 >
@@ -158,7 +163,7 @@ const ChatbotPage: React.FC<ChatbotPageProps> = ({ health }) => {
                     </span>
                   )}
                   {m.intent && m.sender === 'bot' && !m.abstained && (
-                    <span className="px-2 py-0.5 rounded-md bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 font-mono">
+                    <span className="px-2 py-0.5 rounded-md bg-sky-500/10 text-sky-400 border border-sky-500/20 font-mono">
                       Intent: {m.intent} ({Math.round(m.confidence * 100)}%)
                     </span>
                   )}
@@ -173,11 +178,10 @@ const ChatbotPage: React.FC<ChatbotPageProps> = ({ health }) => {
           ))}
 
           {mutation.isPending && (
-            <div className="flex items-center gap-3 text-xs text-indigo-400 font-medium p-3 rounded-xl bg-[var(--bg-input)] w-max">
+            <div className="flex items-center gap-3 text-xs text-sky-400 font-medium p-3 rounded-xl bg-[var(--bg-input)] w-max">
               <Sparkles className="w-4 h-4 animate-spin" /> Assistant is searching the knowledge base...
             </div>
           )}
-          <div ref={chatEndRef} />
         </div>
 
         <div className="py-3 border-t border-[var(--border-color)] flex items-center gap-2 overflow-x-auto shrink-0">

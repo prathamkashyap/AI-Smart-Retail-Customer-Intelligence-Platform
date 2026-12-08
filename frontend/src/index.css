@@ -1,44 +1,99 @@
 @import "tailwindcss";
 
 :root {
-  --bg-primary: #0f172a;      /* slate-900 */
-  --bg-sidebar: #020617;      /* slate-950 */
-  --text-primary: #f8fafc;    /* slate-50 */
-  --text-secondary: #94a3b8;  /* slate-400 */
-  --border-color: rgba(255, 255, 255, 0.08);
-  --card-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-  --glass-bg: rgba(30, 41, 59, 0.7);
-  --bg-input: rgba(15, 23, 42, 0.9);
+  --bg-primary: #050608;
+  --bg-sidebar: #07090e;
+  --text-primary: #f8fafc;
+  --text-secondary: #a8b3c7;
+  --border-color: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.2);
+  --card-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+  --glass-bg: rgba(14, 17, 24, 0.84);
+  --bg-input: rgba(9, 11, 16, 0.92);
+  --rainbow: linear-gradient(
+    115deg,
+    rgba(56, 189, 248, 0.88),
+    rgba(168, 85, 247, 0.88),
+    rgba(244, 114, 182, 0.88),
+    rgba(251, 191, 36, 0.88),
+    rgba(52, 211, 153, 0.88),
+    rgba(56, 189, 248, 0.88)
+  );
 }
 
 :root.light {
-  --bg-primary: #f8fafc;      /* slate-50 */
-  --bg-sidebar: #f1f5f9;      /* slate-100 */
-  --text-primary: #0f172a;    /* slate-900 */
-  --text-secondary: #475569;  /* slate-600 */
-  --border-color: rgba(15, 23, 42, 0.08);
-  --card-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.05);
-  --glass-bg: rgba(255, 255, 255, 0.9);
+  --bg-primary: #f8fafc;
+  --bg-sidebar: #f1f5f9;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --border-color: rgba(15, 23, 42, 0.1);
+  --border-strong: rgba(15, 23, 42, 0.2);
+  --card-shadow: 0 10px 32px rgba(15, 23, 42, 0.06);
+  --glass-bg: rgba(255, 255, 255, 0.92);
   --bg-input: #ffffff;
+}
+
+@keyframes prismShift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
 }
 
 @layer base {
   body {
     background-color: var(--bg-primary);
+    background-image:
+      radial-gradient(ellipse 65% 40% at 18% 0%, rgba(56, 189, 248, 0.08), transparent 65%),
+      radial-gradient(ellipse 55% 38% at 82% 8%, rgba(168, 85, 247, 0.07), transparent 65%);
     color: var(--text-primary);
-    font-family: 'Outfit', sans-serif;
+    font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
     transition: background-color 0.3s ease, color 0.3s ease;
+  }
+
+  :root.light body {
+    background-image:
+      radial-gradient(ellipse 65% 40% at 18% 0%, rgba(56, 189, 248, 0.06), transparent 65%),
+      radial-gradient(ellipse 55% 38% at 82% 8%, rgba(168, 85, 247, 0.05), transparent 65%);
   }
 }
 
-/* Glassmorphism Cards */
+.prism-hairline {
+  height: 1px;
+  width: 100%;
+  background: var(--rainbow);
+  background-size: 260% 260%;
+  opacity: 0.38;
+  animation: prismShift 16s ease infinite;
+}
+
+.prism-text {
+  background: var(--rainbow);
+  background-size: 240% 240%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: prismShift 14s ease infinite;
+}
+
+/* Obsidian-glass cards matching portfolio-v2 */
 .glass-panel {
   background: var(--glass-bg);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--border-color);
   box-shadow: var(--card-shadow);
-  transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.glass-panel:hover {
+  border-color: var(--border-strong);
 }
 
 /* Custom Scrollbar */
@@ -48,14 +103,14 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, 0.6);
+  background: rgba(5, 6, 8, 0.5);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(99, 102, 241, 0.5);
+  background: rgba(56, 189, 248, 0.35);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(99, 102, 241, 0.8);
+  background: rgba(56, 189, 248, 0.65);
 }

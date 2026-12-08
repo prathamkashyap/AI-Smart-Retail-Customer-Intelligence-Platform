@@ -43,8 +43,9 @@ const GuidedDemoPanel: React.FC<GuidedDemoPanelProps> = ({ onSelectTab, onClose 
   return (
     <section
       aria-label="Guided platform walkthrough"
-      className="mx-4 lg:mx-8 mt-6 p-5 rounded-2xl glass-panel border border-indigo-500/30 bg-gradient-to-r from-indigo-950/30 via-purple-950/20 to-transparent"
+      className="mx-4 lg:mx-8 mt-6 p-5 rounded-2xl glass-panel relative overflow-hidden"
     >
+      <div className="prism-hairline absolute top-0 left-0 right-0" />
       <div className="flex items-start justify-between gap-4 mb-4">
         <div>
           <h3 className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">

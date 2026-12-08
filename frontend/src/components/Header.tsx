@@ -42,7 +42,8 @@ const Header: React.FC<HeaderProps> = ({
   const modelEntries = health?.components ? Object.entries(health.components) : [];
 
   return (
-    <header className="min-h-20 border-b border-[var(--border-color)] bg-[var(--bg-sidebar)]/40 backdrop-blur-md px-4 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-20 transition-colors duration-300">
+    <header className="sticky top-0 z-20 bg-[var(--bg-sidebar)]/80 backdrop-blur-md transition-colors duration-300">
+      <div className="min-h-18 px-4 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
       <div className="flex items-center gap-3 min-w-0">
         <button
           type="button"
@@ -115,13 +116,15 @@ const Header: React.FC<HeaderProps> = ({
         <button
           type="button"
           onClick={onToggleTheme}
-          className="p-2.5 rounded-xl bg-slate-500/10 hover:bg-slate-500/20 border border-[var(--border-color)] text-[var(--text-primary)] transition"
+          className="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-[var(--border-color)] text-[var(--text-primary)] transition"
           aria-label={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
           title={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
         >
-          {darkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-indigo-400" />}
+          {darkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-sky-400" />}
         </button>
       </div>
+      </div>
+      <div className="prism-hairline" />
     </header>
   );
 };
