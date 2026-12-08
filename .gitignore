@@ -28,6 +28,7 @@ __pycache__/
 *.npz
 # M2 generated catalog manifest (derived ABO artifact, provisioned externally)
 app/models/vision_catalog_manifest.json
+app/models/vision_catalog_manifest_compact.json
 datasets/
 artifacts/
 

@@ -94,7 +94,7 @@ const Dashboard: React.FC<DashboardProps> = ({
         title: 'FAQ Support Assistant',
         badge: health?.components?.chatbot_faq ? 'live · ready' : 'checking',
         badgeClass: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
-        summary: 'Field-weighted BM25 retrieval over 20 curated store KB entries with kb_id citations & abstention.',
+        summary: 'Field-weighted BM25 retrieval over 50 curated store KB entries with kb_id citations & abstention.',
         meta: '1.00 P@5 · 1.00 abstention · 0.21 ms p50',
       },
       {
@@ -189,7 +189,7 @@ const Dashboard: React.FC<DashboardProps> = ({
           />
           <StatCard
             title="FAQ Knowledge Base"
-            value="20 entries"
+            value="50 entries"
             change="1.00 P@5 & abstention · 0.21 ms p50"
             icon={Users}
             color="indigo"

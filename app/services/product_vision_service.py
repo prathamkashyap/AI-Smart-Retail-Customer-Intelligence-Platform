@@ -137,21 +137,31 @@ class ProductVisionService:
             for entry in entries
         )
         with np.load(index_path, allow_pickle=False) as index:
-            embeddings = np.asarray(index["embeddings"], dtype=np.float32)
-            if embeddings.ndim != 2 or embeddings.shape[0] != len(self._catalog):
+            raw_embeddings = index["embeddings"]
+            if raw_embeddings.ndim != 2 or raw_embeddings.shape[0] != len(self._catalog):
                 raise ProductVisionUnavailable("Catalog embedding index has an invalid shape.")
-            norms = np.linalg.norm(embeddings, axis=1)
-            if not np.all(np.isfinite(embeddings)) or not np.allclose(norms, 1.0, atol=1e-4):
-                raise ProductVisionUnavailable("Catalog embedding index is not normalized.")
             if str(index["model_sha256"].item()) != settings.VISION_MODEL_SHA256:
                 raise ProductVisionUnavailable("Catalog embedding index references a different model artifact.")
             if str(index["preprocessing"].item()) != PREPROCESSING_ID:
                 raise ProductVisionUnavailable("Catalog embedding index has incompatible preprocessing.")
             if str(index["model_id"].item()) != self._model_id:
                 raise ProductVisionUnavailable("Catalog embedding index references a different model.")
-            self._embeddings = embeddings.astype(np.float16, copy=False)
-            self._feature_dim = int(embeddings.shape[1])
-            del embeddings
+
+            is_fp16 = raw_embeddings.dtype == np.float16
+            norm_atol = 5e-3 if is_fp16 else 1e-4
+            embeddings_fp16 = np.asarray(raw_embeddings, dtype=np.float16)
+            total_rows = embeddings_fp16.shape[0]
+            for start in range(0, total_rows, 4096):
+                chunk = embeddings_fp16[start : min(total_rows, start + 4096)].astype(np.float32)
+                if not np.all(np.isfinite(chunk)):
+                    raise ProductVisionUnavailable("Catalog embedding index is not normalized.")
+                norms = np.linalg.norm(chunk, axis=1)
+                if not np.allclose(norms, 1.0, atol=norm_atol):
+                    raise ProductVisionUnavailable("Catalog embedding index is not normalized.")
+
+            self._embeddings = embeddings_fp16
+            self._feature_dim = int(embeddings_fp16.shape[1])
+            del raw_embeddings
             gc.collect()
             if {"class_names", "classifier_weights", "classifier_bias"} <= set(index.files):
                 class_names = tuple(str(value) for value in index["class_names"].tolist())

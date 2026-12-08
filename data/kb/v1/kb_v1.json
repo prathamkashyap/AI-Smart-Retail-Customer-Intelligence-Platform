@@ -7,14 +7,7 @@
       "kb_id": "KB-V1-GREETING",
       "intent": "greeting",
       "title": "Greeting",
-      "tags": [
-        "hello",
-        "hi",
-        "hey",
-        "greetings",
-        "morning",
-        "afternoon"
-      ],
+      "tags": ["hello", "hi", "hey", "greetings", "morning", "afternoon"],
       "body": "Hello! Welcome to Smart Retail. How can I help you today?",
       "source_url": null
     },
@@ -22,14 +15,7 @@
       "kb_id": "KB-V1-FAREWELL",
       "intent": "farewell",
       "title": "Farewell",
-      "tags": [
-        "bye",
-        "goodbye",
-        "see you",
-        "thanks",
-        "thank you",
-        "farewell"
-      ],
+      "tags": ["bye", "goodbye", "see you", "thanks", "thank you", "farewell"],
       "body": "Thank you for visiting Smart Retail! Have a great day, and feel free to come back anytime.",
       "source_url": null
     },
@@ -37,15 +23,7 @@
       "kb_id": "KB-V1-HOURS",
       "intent": "store_hours",
       "title": "Store hours",
-      "tags": [
-        "hours",
-        "opening",
-        "open",
-        "timing",
-        "when",
-        "close",
-        "schedule"
-      ],
+      "tags": ["hours", "opening", "open", "timing", "when", "close", "schedule"],
       "body": "Our fictional demo store is open Monday to Saturday from 9:00 AM to 9:00 PM, and Sunday from 10:00 AM to 8:00 PM. Holiday hours may vary; please check the storefront notice.",
       "source_url": null
     },
@@ -53,18 +31,7 @@
       "kb_id": "KB-V1-RETURNS",
       "intent": "returns",
       "title": "Return policy",
-      "tags": [
-        "return",
-        "returns",
-        "return policy",
-        "exchange",
-        "refund policy",
-        "send back",
-        "policy",
-        "product",
-        "item",
-        "merchandise"
-      ],
+      "tags": ["return", "returns", "return policy", "exchange", "refund policy", "send back", "policy", "product", "item", "merchandise"],
       "body": "You can return most items within 30 days of delivery for a full refund to your original payment method. Items must be unused, in original packaging, and include the receipt or order confirmation. Final-sale and personalized items are not returnable. Start a return from your order page or visit the service desk with your receipt.",
       "source_url": null
     },
@@ -72,13 +39,7 @@
       "kb_id": "KB-V1-REFUNDS",
       "intent": "refunds",
       "title": "Refund timing",
-      "tags": [
-        "refund",
-        "money back",
-        "reimburse",
-        "when",
-        "status"
-      ],
+      "tags": ["refund", "money back", "reimburse", "when", "status"],
       "body": "Once we receive and inspect your returned item, refunds are issued within 5-7 business days to the original payment method. Bank processing can add a few extra days. You will receive an email confirmation when the refund is issued.",
       "source_url": null
     },
@@ -86,15 +47,7 @@
       "kb_id": "KB-V1-SHIPPING",
       "intent": "shipping",
       "title": "Shipping charges and delivery time",
-      "tags": [
-        "shipping",
-        "delivery",
-        "charges",
-        "cost",
-        "time",
-        "how long",
-        "arrive"
-      ],
+      "tags": ["shipping", "delivery", "charges", "cost", "time", "how long", "arrive"],
       "body": "Standard shipping is free on orders over $50 and costs $5.99 otherwise. Standard delivery takes 3-5 business days; express delivery takes 1-2 business days for $12.99. Delivery estimates are shown at checkout before you pay.",
       "source_url": null
     },
@@ -102,19 +55,7 @@
       "kb_id": "KB-V1-ORDER-STATUS",
       "intent": "order_status",
       "title": "Order tracking",
-      "tags": [
-        "order",
-        "order status",
-        "order number",
-        "my order",
-        "track",
-        "tracking",
-        "package",
-        "where",
-        "status",
-        "delivery update",
-        "shipment"
-      ],
+      "tags": ["order", "order status", "order number", "my order", "track", "tracking", "package", "where", "status", "delivery update", "shipment"],
       "body": "You can track any order from the 'Orders' page using your order number, or via the tracking link in your shipping confirmation email. Status updates include confirmed, packed, shipped, out for delivery, and delivered.",
       "source_url": null
     },
@@ -122,16 +63,7 @@
       "kb_id": "KB-V1-PAYMENT",
       "intent": "payment",
       "title": "Payment methods",
-      "tags": [
-        "payment",
-        "pay",
-        "credit card",
-        "debit",
-        "paypal",
-        "apple pay",
-        "cash",
-        "methods"
-      ],
+      "tags": ["payment", "pay", "credit card", "debit", "paypal", "apple pay", "cash", "methods"],
       "body": "We accept all major credit and debit cards (Visa, Mastercard, Amex), PayPal, Apple Pay, Google Pay, and gift cards. In-store we also accept cash. All online payments are processed over encrypted connections.",
       "source_url": null
     },
@@ -139,18 +71,7 @@
       "kb_id": "KB-V1-PRODUCTS",
       "intent": "product_inquiry",
       "title": "Product availability",
-      "tags": [
-        "product",
-        "stock",
-        "availability",
-        "shoes",
-        "clothes",
-        "electronics",
-        "grocery",
-        "bags",
-        "sell",
-        "categories"
-      ],
+      "tags": ["product", "stock", "availability", "shoes", "clothes", "electronics", "grocery", "bags", "sell", "categories"],
       "body": "Our catalog covers Shoes, Clothes, Electronics, Groceries, and Bags. Use the Product Classifier demo to identify an item from a photo, or browse categories on the storefront. Stock levels update in real time; items marked 'low stock' may sell out quickly.",
       "source_url": null
     },
@@ -158,16 +79,7 @@
       "kb_id": "KB-V1-DISCOUNTS",
       "intent": "discounts",
       "title": "Discounts and loyalty rewards",
-      "tags": [
-        "discount",
-        "sale",
-        "promo",
-        "coupon",
-        "code",
-        "loyalty",
-        "rewards",
-        "deal"
-      ],
+      "tags": ["discount", "sale", "promo", "coupon", "code", "loyalty", "rewards", "deal"],
       "body": "Members of the free Smart Retail loyalty program earn 1 point per dollar spent, redeemable for discounts on future purchases. Seasonal sales and promo codes are announced in the storefront banner and by email. Enter a promo code at checkout before payment.",
       "source_url": null
     },
@@ -175,15 +87,7 @@
       "kb_id": "KB-V1-WARRANTY",
       "intent": "warranty",
       "title": "Warranty and defects",
-      "tags": [
-        "warranty",
-        "defect",
-        "broken",
-        "damaged",
-        "guarantee",
-        "repair",
-        "replace"
-      ],
+      "tags": ["warranty", "defect", "broken", "damaged", "guarantee", "repair", "replace"],
       "body": "Most electronics carry a 1-year limited warranty covering manufacturing defects. If an item arrives damaged or stops working within the warranty period, contact support with your order number and photos of the issue. We will repair, replace, or refund at our discretion.",
       "source_url": null
     },
@@ -191,12 +95,7 @@
       "kb_id": "KB-V1-CANCELLATION",
       "intent": "cancellation",
       "title": "Order cancellation",
-      "tags": [
-        "cancel",
-        "cancellation",
-        "stop order",
-        "void"
-      ],
+      "tags": ["cancel", "cancellation", "stop order", "void"],
       "body": "Orders can be cancelled free of charge until they are marked 'packed'. After packing, use the return policy instead. To cancel, open the order from your Orders page and select 'Cancel order', or contact support with your order number.",
       "source_url": null
     },
@@ -204,15 +103,7 @@
       "kb_id": "KB-V1-PASSWORD",
       "intent": "account",
       "title": "Account and password help",
-      "tags": [
-        "account",
-        "password",
-        "login",
-        "sign in",
-        "reset",
-        "email",
-        "profile"
-      ],
+      "tags": ["account", "password", "login", "sign in", "reset", "email", "profile"],
       "body": "Use 'Forgot password' on the sign-in page to receive a reset link by email. If you cannot access your email, contact support with the address on the account. We never ask for your password by phone or chat.",
       "source_url": null
     },
@@ -220,16 +111,7 @@
       "kb_id": "KB-V1-CONTACT",
       "intent": "contact",
       "title": "Contacting support",
-      "tags": [
-        "contact",
-        "support",
-        "help",
-        "phone",
-        "email",
-        "human",
-        "agent",
-        "complaint"
-      ],
+      "tags": ["contact", "support", "help", "phone", "email", "human", "agent", "complaint"],
       "body": "You can reach our support team at support@smartretail.example or by phone at 1-800-SMART-RETAIL during store hours. For order-specific issues, include your order number so we can help faster. This is a fictional demo store; no real support channel exists.",
       "source_url": null
     },
@@ -237,13 +119,7 @@
       "kb_id": "KB-V1-PRICING",
       "intent": "pricing",
       "title": "Price matching",
-      "tags": [
-        "price match",
-        "price",
-        "competitor",
-        "cheaper",
-        "negotiation"
-      ],
+      "tags": ["price match", "price", "competitor", "cheaper", "negotiation"],
       "body": "We match verified lower prices from major retailers on identical in-stock items. Bring or send proof of the lower price within 14 days of purchase and we will refund the difference. Price-match requests are handled by the service desk.",
       "source_url": null
     },
@@ -251,13 +127,7 @@
       "kb_id": "KB-V1-GIFT",
       "intent": "gifting",
       "title": "Gifts and gift cards",
-      "tags": [
-        "gift",
-        "gift card",
-        "present",
-        "wrapping",
-        "occasion"
-      ],
+      "tags": ["gift", "gift card", "present", "wrapping", "occasion"],
       "body": "Gift cards are available in any amount from $10 to $500 and never expire. Orders can be gift-wrapped for $3.99 and shipped directly to the recipient with a personal message. Gift receipts are available at checkout.",
       "source_url": null
     },
@@ -265,13 +135,7 @@
       "kb_id": "KB-V1-PICKUP",
       "intent": "pickup",
       "title": "Click and collect pickup",
-      "tags": [
-        "pickup",
-        "collect",
-        "click and collect",
-        "in store",
-        "curbside"
-      ],
+      "tags": ["pickup", "collect", "click and collect", "in store", "curbside"],
       "body": "Choose 'Store pickup' at checkout to collect your order at no extra charge. Most orders are ready within 2 hours during store hours; you will get an email when it is ready. Bring your order number and a photo ID.",
       "source_url": null
     },
@@ -279,14 +143,7 @@
       "kb_id": "KB-V1-DAMAGED",
       "intent": "damaged_item",
       "title": "Item arrived damaged",
-      "tags": [
-        "damaged",
-        "broken",
-        "arrived",
-        "crushed",
-        "defective",
-        "wrong item"
-      ],
+      "tags": ["damaged", "broken", "arrived", "crushed", "defective", "wrong item"],
       "body": "We're sorry your item arrived damaged. Take photos of the item and packaging, then start a return or replacement from your Orders page within 48 hours of delivery. Damaged-item replacements ship free and do not require returning the original packaging.",
       "source_url": null
     },
@@ -294,13 +151,7 @@
       "kb_id": "KB-V1-SUBSCRIPTION",
       "intent": "subscription",
       "title": "Subscriptions and auto-replenish",
-      "tags": [
-        "subscription",
-        "auto",
-        "replenish",
-        "recurring",
-        "monthly"
-      ],
+      "tags": ["subscription", "auto", "replenish", "recurring", "monthly"],
       "body": "Our auto-replenish option reships household and grocery staples on a schedule you choose (2, 4, 6, 8, or 12 weeks) with a 10% discount on every shipment. Manage or cancel subscriptions anytime from your account page.",
       "source_url": null
     },
@@ -308,15 +159,248 @@
       "kb_id": "KB-V1-CARE",
       "intent": "product_care",
       "title": "Product care instructions",
-      "tags": [
-        "care",
-        "wash",
-        "clean",
-        "instructions",
-        "maintain",
-        "use"
-      ],
+      "tags": ["care", "wash", "clean", "instructions", "maintain", "use"],
       "body": "Care instructions are on each product's detail page and packaging. As a general rule: machine-wash clothing on cold and air-dry when possible, keep electronics dry, and avoid abrasive cleaners on bags and shoes. If instructions are missing, contact support with the product name.",
+      "source_url": null
+    },
+    {
+      "kb_id": "KB-V1-INTL-SHIPPING",
+      "intent": "international_shipping",
+      "title": "International shipping and customs",
+      "tags": ["international", "worldwide", "abroad", "customs", "duties", "import", "country"],
+      "body": "We ship to over 35 countries using tracked international courier service (6-10 business days). Import duties and local taxes are calculated at checkout when supported or collected by the carrier upon delivery.",
+      "source_url": null
+    },
+    {
+      "kb_id": "KB-V1-EXPRESS-CUTOFF",
+      "intent": "express_cutoff",
+      "title": "Same-day dispatch and express cutoff",
+      "tags": ["same day", "dispatch", "cutoff", "overnight", "urgent", "next day"],
+      "body": "Orders placed before 2:00 PM local time Monday through Friday ship the same business day. Express orders placed after 2:00 PM or on weekends ship the next business day.",
+      "source_url": null
+    },
+    {
+      "kb_id": "KB-V1-SPLIT-SHIPMENT",
+      "intent": "split_shipment",
+      "title": "Split shipments and partial orders",
+      "tags": ["split", "partial", "missing item", "separate box", "two packages"],
+      "body": "Items from different fulfillment centers may arrive in separate boxes at no extra shipping cost. Check your Orders page to see individual tracking numbers for each package.",
+      "source_url": null
+    },
+    {
+      "kb_id": "KB-V1-EXCHANGE-SIZE",
+      "intent": "size_exchange",
+      "title": "Size exchanges for shoes and clothing",
+      "tags": ["size", "fit", "too small", "too big", "swap", "exchange size", "footwear", "apparel"],
+      "body": "Unworn shoes and clothing with original tags can be exchanged for a different size within 30 days at no shipping cost. Select 'Exchange size' on your Orders page for an instant prepaid label.",
+      "source_url": null
+    },
+    {
+      "kb_id": "KB-V1-STORE-CREDIT",
+      "intent": "store_credit",
+      "title": "Store credit and merchandise vouchers",
+      "tags": ["store credit", "voucher", "credit balance", "no receipt"],
+      "body": "Returns without an original receipt or past the 30-day window (up to 60 days) may be eligible for store credit at the item's lowest recent price. Store credit never expires and can be used online or in-store.",
+      "source_url": null
+    },
+    {
+      "kb_id": "KB-V1-RECEIPT",
+      "intent": "receipts",
+      "title": "Digital receipts and tax invoices",
+      "tags": ["receipt", "invoice", "tax invoice", "pdf", "download", "gst", "vat"],
+      "body": "Downloadable PDF receipts and tax invoices are available in your Orders history immediately after checkout. For guest orders, use the invoice link in your confirmation email.",
+      "source_url": null
+    },
+    {
+      "kb_id": "KB-V1-PROMO-STACKING",
+      "intent": "promo_rules",
+      "title": "Promo code rules and stacking",
+      "tags": ["stack", "multiple codes", "promo failed", "coupon not working", "expired"],
+      "body": "Only one promotional code can be applied per order, though loyalty points can still be redeemed alongside a single promo code. Clearance items and gift cards are excluded from most percentage-off coupons.",
+      "source_url": null
+    },
+    {
+      "kb_id": "KB-V1-STUDENT-DISCOUNT",
+      "intent": "student_discount",
+      "title": "Student and educator discounts",
+      "tags": ["student", "university", "college", "educator", "teacher", "campus"],
+      "body": "Verified students and educators receive an extra 10% off eligible full-price clothing, bags, and electronics. Verify your academic email under Account > Perks to unlock your single-use monthly code.",
+      "source_url": null
+    },
+    {
+      "kb_id": "KB-V1-LOYALTY-TIERS",
+      "intent": "loyalty_tiers",
+      "title": "Loyalty tiers and point expiration",
+      "tags": ["tier", "silver", "gold", "points expire", "loyalty balance", "rewards tier"],
+      "body": "Loyalty points remain active for 12 months from your last qualifying purchase. Reaching 500 points in a calendar year unlocks Gold status with free express shipping on orders over $35.",
+      "source_url": null
+    },
+    {
+      "kb_id": "KB-V1-BULK-ORDERS",
+      "intent": "bulk_orders",
+      "title": "Wholesale and bulk corporate orders",
+      "tags": ["bulk", "wholesale", "corporate", "quantity", "business", "b2b"],
+      "body": "For orders of 25+ units of a single SKU, contact our business desk at support@smartretail.example for volume pricing and consolidated pallet shipping.",
+      "source_url": null
+    },
+    {
+      "kb_id": "KB-V1-GIFT-CARD-BALANCE",
+      "intent": "gift_card_balance",
+      "title": "Checking gift card balance",
+      "tags": ["balance", "check gift card", "remaining", "pin", "redeem"],
+      "body": "Enter your 16-digit gift card number and 4-digit PIN on the Gift Cards page to view your remaining balance. Lost cards can be replaced only with the original purchase receipt.",
+      "source_url": null
+    },
+    {
+      "kb_id": "KB-V1-PRIVACY-BIOMETRICS",
+      "intent": "privacy_policy",
+      "title": "Customer privacy and no-biometrics policy",
+      "tags": ["privacy", "biometric", "face", "camera", "data", "gdpr", "delete data"],
+      "body": "Smart Retail does not use facial recognition or store biometric templates. Voluntary loyalty check-ins use validated customer codes only, and public demo submissions are processed statelessly without saving personal data.",
+      "source_url": null
+    },
+    {
+      "kb_id": "KB-V1-TWO-FACTOR",
+      "intent": "security_2fa",
+      "title": "Two-factor authentication and account security",
+      "tags": ["2fa", "two factor", "authenticator", "otp", "security", "locked out"],
+      "body": "Enable two-factor authentication under Account > Security using an authenticator app or SMS backup codes. If you lose your device, use one of your 8 saved recovery codes to sign in.",
+      "source_url": null
+    },
+    {
+      "kb_id": "KB-V1-ADDRESS-CHANGE",
+      "intent": "address_change",
+      "title": "Changing delivery address after ordering",
+      "tags": ["address", "wrong address", "change address", "redirect", "edit shipping"],
+      "body": "You can update your shipping address from the Orders page before the order status changes to 'packed'. Once shipped, contact the carrier directly using your tracking number to request a delivery hold.",
+      "source_url": null
+    },
+    {
+      "kb_id": "KB-V1-LOST-PACKAGE",
+      "intent": "lost_package",
+      "title": "Package marked delivered but not received",
+      "tags": ["lost", "missing package", "stolen", "delivered not received", "porch"],
+      "body": "If tracking says delivered but you cannot find your package, check around porches, side doors, and with neighbors first, then wait 24 hours for late carrier scans. If it still hasn't arrived, contact support within 7 days for a replacement or refund.",
+      "source_url": null
+    },
+    {
+      "kb_id": "KB-V1-HOLIDAY-RETURNS",
+      "intent": "holiday_returns",
+      "title": "Extended holiday return window",
+      "tags": ["holiday", "christmas", "november", "december", "extended return", "january"],
+      "body": "Purchases made between November 15 and December 25 qualify for an extended return window through January 31 of the following year, provided items remain unused in original packaging.",
+      "source_url": null
+    },
+    {
+      "kb_id": "KB-V1-GROCERY-ALLERGENS",
+      "intent": "grocery_allergens",
+      "title": "Grocery allergens, nutrition, and freshness",
+      "tags": ["allergen", "gluten", "nut", "dairy", "vegan", "expiry", "expiration", "fresh"],
+      "body": "Full ingredient lists, nutrition facts, and allergen warnings (nuts, dairy, gluten, soy) are listed on every grocery product page. Perishable items are guaranteed to arrive with at least 7 days remaining before best-by dates.",
+      "source_url": null
+    },
+    {
+      "kb_id": "KB-V1-ELECTRONICS-VOLTAGE",
+      "intent": "electronics_specs",
+      "title": "Electronics compatibility, chargers, and voltage",
+      "tags": ["voltage", "charger", "usb", "adapter", "bluetooth", "compatible", "power"],
+      "body": "All Smart Retail electronics ship with region-matched power adapters (100-240V dual-voltage unless noted) and standard USB-C charging cables where applicable. Check the Technical Specs tab on the product page for OS and Bluetooth compatibility.",
+      "source_url": null
+    },
+    {
+      "kb_id": "KB-V1-SHOE-SIZING",
+      "intent": "shoe_sizing",
+      "title": "Shoe sizing chart and width guide",
+      "tags": ["shoe size", "eu", "uk", "us", "wide", "narrow", "centimeters", "sneakers"],
+      "body": "Our footwear pages include US, UK, EU, and foot-length (cm) conversions. Styles marked 'True to size' fit standard D/B widths; half-sizes are available on athletic sneakers.",
+      "source_url": null
+    },
+    {
+      "kb_id": "KB-V1-BAG-MATERIALS",
+      "intent": "bag_materials",
+      "title": "Bags, luggage dimensions, and materials",
+      "tags": ["bag", "backpack", "tote", "leather", "waterproof", "laptop sleeve", "carry on"],
+      "body": "Product pages for backpacks, totes, and travel bags list exact interior laptop sleeve dimensions (up to 16 inches), water-resistance ratings, and whether materials are full-grain leather or recycled vegan nylon.",
+      "source_url": null
+    },
+    {
+      "kb_id": "KB-V1-CURBSIDE-ACCESS",
+      "intent": "accessibility",
+      "title": "In-store accessibility and curbside assistance",
+      "tags": ["accessibility", "wheelchair", "curbside", "assistance", "parking", "mobility"],
+      "body": "All demo store locations feature step-free entrances, wide aisles, and designated curbside pickup spaces. Tap 'I am here' in your pickup email for staff assistance directly to your vehicle.",
+      "source_url": null
+    },
+    {
+      "kb_id": "KB-V1-BACKORDER",
+      "intent": "backorder",
+      "title": "Out-of-stock alerts and restock dates",
+      "tags": ["restock", "out of stock", "backorder", "notify me", "sold out", "back in stock"],
+      "body": "Click 'Notify me' on any out-of-stock product page to receive an automatic email when inventory is replenished. Popular seasonal items typically restock within 2-3 weeks.",
+      "source_url": null
+    },
+    {
+      "kb_id": "KB-V1-WARRANTY-CLAIM",
+      "intent": "warranty_claim",
+      "title": "How to file a warranty claim",
+      "tags": ["file claim", "warranty claim", "serial number", "repair center", "rma"],
+      "body": "To file a warranty claim, open Orders > Select Item > Request Warranty Service and attach your serial number plus a short description of the fault. Approved claims receive a prepaid RMA shipping label within 1 business day.",
+      "source_url": null
+    },
+    {
+      "kb_id": "KB-V1-ECO-PACKAGING",
+      "intent": "sustainability",
+      "title": "Recyclable packaging and sustainability",
+      "tags": ["eco", "recycle", "sustainable", "packaging", "carbon", "plastic free"],
+      "body": "Smart Retail ships 95% of online orders in FSC-certified recyclable cardboard with paper-based cushioning. You can opt into consolidated eco-shipping at checkout to combine multi-item orders into fewer boxes.",
+      "source_url": null
+    },
+    {
+      "kb_id": "KB-V1-PAY-LATER",
+      "intent": "installments",
+      "title": "Installment plans and buy-now-pay-later",
+      "tags": ["installment", "emi", "bnpl", "split payment", "klarna", "afterpay", "4 payments"],
+      "body": "Orders over $50 qualify for 4 interest-free biweekly installments through supported checkout partners. Approval is instant at checkout with no impact on your credit score.",
+      "source_url": null
+    },
+    {
+      "kb_id": "KB-V1-TAX-EXEMPT",
+      "intent": "tax_exempt",
+      "title": "Tax-exempt purchases for nonprofits and schools",
+      "tags": ["tax exempt", "nonprofit", "charity", "501c3", "tax certificate"],
+      "body": "Registered nonprofits, schools, and government agencies can upload their tax-exemption certificate under Account > Billing before placing an order to remove sales tax automatically.",
+      "source_url": null
+    },
+    {
+      "kb_id": "KB-V1-FEEDBACK-REVIEW",
+      "intent": "reviews",
+      "title": "Leaving product reviews and ratings",
+      "tags": ["review", "rating", "stars", "feedback", "comment", "verified buyer"],
+      "body": "Verified buyers can leave a 1-to-5 star review and written feedback from their Orders page 3 days after delivery. Reviews are analyzed for sentiment and aspect mentions to help improve product quality.",
+      "source_url": null
+    },
+    {
+      "kb_id": "KB-V1-WISHLIST",
+      "intent": "wishlist",
+      "title": "Saved items and wishlists",
+      "tags": ["wishlist", "save for later", "favorites", "bookmark", "list"],
+      "body": "Tap the heart icon on any product to save it to your Wishlist. Signed-in shoppers receive price-drop alerts when wishlisted items go on sale.",
+      "source_url": null
+    },
+    {
+      "kb_id": "KB-V1-NEWSLETTER",
+      "intent": "newsletter",
+      "title": "Email preferences and unsubscribing",
+      "tags": ["newsletter", "unsubscribe", "marketing email", "spam", "notifications"],
+      "body": "Manage promotional emails under Account > Notifications or click 'Unsubscribe' at the bottom of any marketing message. Transactional order and shipping emails remain active for open orders.",
+      "source_url": null
+    },
+    {
+      "kb_id": "KB-V1-CAREERS",
+      "intent": "careers",
+      "title": "Careers and store locations",
+      "tags": ["careers", "jobs", "hiring", "work", "locations", "branch"],
+      "body": "Smart Retail is a fictional demonstration platform showcasing AI product classification, sentiment NLP, BM25 support, and retail analytics—no physical branches or job openings exist.",
       "source_url": null
     }
   ]
