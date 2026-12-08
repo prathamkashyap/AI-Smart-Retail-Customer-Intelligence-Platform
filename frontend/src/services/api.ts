@@ -112,8 +112,11 @@ export const api = {
     return res.data;
   },
 
-  sendChatMessage: async (message: string): Promise<ChatbotResponse> => {
-    const res = await apiClient.post<ChatbotResponse>('/chatbot', { message });
+  sendChatMessage: async (message: string, previousIntent?: string): Promise<ChatbotResponse> => {
+    const res = await apiClient.post<ChatbotResponse>('/chatbot', {
+      message,
+      ...(previousIntent ? { previous_intent: previousIntent } : {}),
+    });
     return res.data;
   },
 

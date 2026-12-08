@@ -17,8 +17,12 @@ interface SentimentAnalysisProps {
 const SentimentAnalysis: React.FC<SentimentAnalysisProps> = ({ health }) => {
   const [inputText, setInputText] = useState('');
 
-  const mutation = useMutation<SentimentResponse, Error, string>({
-    mutationFn: (text: string) => api.analyzeSentiment(text),
+  const mutation = useMutation<{ data: SentimentResponse; latencyMs: number }, Error, string>({
+    mutationFn: async (text: string) => {
+      const t0 = performance.now();
+      const data = await api.analyzeSentiment(text);
+      return { data, latencyMs: Math.max(1, Math.round(performance.now() - t0)) };
+    },
   });
 
   const handleAnalyze = (textToSubmit?: string) => {
@@ -49,7 +53,8 @@ const SentimentAnalysis: React.FC<SentimentAnalysisProps> = ({ health }) => {
     );
   };
 
-  const result = mutation.data;
+  const result = mutation.data?.data;
+  const latencyMs = mutation.data?.latencyMs;
   const errorMessage = mutation.error
     ? getApiErrorMessage(mutation.error, 'Failed to analyze text sentiment.')
     : null;
@@ -156,6 +161,11 @@ const SentimentAnalysis: React.FC<SentimentAnalysisProps> = ({ health }) => {
                     <span className="text-xl font-extrabold text-sky-400">
                       {Math.round(result.confidence * 100)}%
                     </span>
+                    {typeof latencyMs === 'number' && (
+                      <span className="block text-[10px] font-mono text-[var(--text-secondary)] mt-0.5">
+                        {latencyMs} ms round-trip
+                      </span>
+                    )}
                   </div>
                 </div>
 

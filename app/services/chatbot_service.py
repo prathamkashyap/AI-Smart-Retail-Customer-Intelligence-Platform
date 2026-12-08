@@ -99,6 +99,7 @@ class HybridChatbotService:
         model: Optional[Any] = None,
         vectorizer: Optional[Any] = None,
         confidence_threshold: float = DEFAULT_ABSTAIN_THRESHOLD,
+        previous_intent: Optional[str] = None,
     ) -> Dict[str, Any]:
         if not user_message or not user_message.strip():
             return {
@@ -121,6 +122,25 @@ class HybridChatbotService:
         scores = self._bm25.get_scores(query_tokens)
         best_idx = int(scores.argmax())
         best_score = float(scores[best_idx])
+
+        # Multi-turn follow-up resolution: when a short anaphoric follow-up
+        # (e.g. "how long does that take?") has a valid previous_intent,
+        # re-score with domain context tokens so it stays on topic.
+        raw_tokens = _tokenize(user_message)
+        anaphoric_cues = {"that", "it", "this", "they", "those"}
+        follow_up_cues = {"long", "take", "cost", "fee", "much", "when", "time", "how", "more", "detail", "status"}
+        if previous_intent and len(raw_tokens) <= 8 and (
+            any(tok in anaphoric_cues for tok in raw_tokens)
+            or (best_score < confidence_threshold and any(tok in follow_up_cues for tok in raw_tokens))
+        ):
+            context_tokens = _tokenize(previous_intent.replace("_", " "))
+            if context_tokens:
+                ctx_scores = self._bm25.get_scores(query_tokens + context_tokens * 2)
+                ctx_idx = int(ctx_scores.argmax())
+                ctx_score = float(ctx_scores[ctx_idx])
+                if ctx_score >= confidence_threshold:
+                    best_idx = ctx_idx
+                    best_score = ctx_score
 
         if best_score < confidence_threshold:
             return self._abstain(user_message, best_score)

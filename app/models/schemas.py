@@ -84,6 +84,7 @@ class SentimentResponse(ApiModel):
 
 class ChatbotRequest(ApiModel):
     message: str = Field(min_length=1, max_length=2000)
+    previous_intent: str | None = Field(default=None, max_length=64)
 
     @field_validator("message")
     @classmethod

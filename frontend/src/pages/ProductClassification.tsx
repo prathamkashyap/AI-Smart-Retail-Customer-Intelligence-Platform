@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
-import { Layers, PackageSearch, RefreshCw, Sparkles, Upload, X } from 'lucide-react';
+import { Camera, Layers, PackageSearch, RefreshCw, Sparkles, Upload, X } from 'lucide-react';
 import { api, getApiErrorMessage } from '../services/api';
 import type { HealthResponse, ProductClassifyResponse, VisualSearchResponse } from '../types/api';
 import { buildSampleImageFile, SAMPLE_PRODUCT_PRESETS, type SamplePreset } from '../utils/sampleImage';
@@ -13,12 +13,31 @@ const ProductClassification: React.FC<ProductClassificationProps> = ({ health })
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [validationError, setValidationError] = useState<string | null>(null);
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+
+  const stopCamera = () => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+    }
+    setCameraOpen(false);
+  };
 
   useEffect(() => {
     return () => {
       if (previewUrl) URL.revokeObjectURL(previewUrl);
     };
   }, [previewUrl]);
+
+  useEffect(() => {
+    return () => {
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach((track) => track.stop());
+      }
+    };
+  }, []);
 
   const mutation = useMutation<{ classification: ProductClassifyResponse; search: VisualSearchResponse }, Error, File>({
     mutationFn: async (file: File) => {
@@ -58,6 +77,54 @@ const ProductClassification: React.FC<ProductClassificationProps> = ({ health })
     } catch {
       setValidationError('Could not generate sample image in this browser.');
     }
+  };
+
+  const startCamera = async () => {
+    if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
+      setValidationError('Camera capture is not supported in this browser.');
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      streamRef.current = stream;
+      setCameraOpen(true);
+      setValidationError(null);
+      window.setTimeout(() => {
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+          void videoRef.current.play();
+        }
+      }, 30);
+    } catch {
+      setValidationError('Could not access camera. Check browser permissions or upload an image file.');
+    }
+  };
+
+  const captureCameraFrame = () => {
+    const video = videoRef.current;
+    if (!video || !video.videoWidth || !video.videoHeight) {
+      setValidationError('Camera frame is not ready yet.');
+      return;
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    canvas.toBlob(
+      (blob) => {
+        if (!blob) {
+          setValidationError('Could not encode captured frame.');
+          return;
+        }
+        const captured = new File([blob], `product-capture-${Date.now()}.jpg`, { type: 'image/jpeg' });
+        stopCamera();
+        selectFile(captured);
+      },
+      'image/jpeg',
+      0.9
+    );
   };
 
   const clearSelection = () => {
@@ -115,14 +182,59 @@ const ProductClassification: React.FC<ProductClassificationProps> = ({ health })
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <div className="p-6 rounded-2xl glass-panel space-y-6">
-          <h3 className="text-base font-bold text-[var(--text-primary)]">Upload Product Image</h3>
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="text-base font-bold text-[var(--text-primary)]">Upload or Capture Product Image</h3>
+            <button
+              type="button"
+              onClick={cameraOpen ? stopCamera : startCamera}
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition ${
+                cameraOpen
+                  ? 'prism-active text-[var(--text-primary)]'
+                  : 'bg-white/5 hover:bg-white/10 border border-[var(--border-color)] text-[var(--text-primary)]'
+              }`}
+            >
+              <Camera className="w-3.5 h-3.5 text-sky-400" />
+              <span>{cameraOpen ? 'Close Camera' : 'Use Camera'}</span>
+            </button>
+          </div>
 
-          <label className="border-2 border-dashed border-[var(--border-color)] hover:border-purple-500 rounded-2xl p-8 flex flex-col items-center justify-center cursor-pointer transition bg-[var(--bg-input)]/30 hover:bg-[var(--bg-input)]/60">
-            <Upload className="w-10 h-10 text-purple-400 mb-3" />
-            <span className="text-sm font-semibold text-[var(--text-primary)]">Choose a product image</span>
-            <span className="text-xs text-[var(--text-secondary)] mt-1">Up to 5 MiB and 12 megapixels</span>
-            <input type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
-          </label>
+          {cameraOpen ? (
+            <div className="p-4 rounded-2xl bg-[var(--bg-input)] border border-[var(--border-color)] space-y-3">
+              <video
+                ref={videoRef}
+                autoPlay
+                playsInline
+                muted
+                className="w-full h-64 object-cover rounded-xl bg-black"
+              />
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={captureCameraFrame}
+                  className="flex-1 py-2.5 prism-btn font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 transition"
+                >
+                  <Camera className="w-4 h-4" /> Capture Product Frame
+                </button>
+                <button
+                  type="button"
+                  onClick={stopCamera}
+                  className="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-[var(--border-color)] text-xs font-semibold text-[var(--text-primary)]"
+                >
+                  Cancel
+                </button>
+              </div>
+              <p className="text-[11px] text-[var(--text-secondary)]">
+                Captures a single product frame locally for classification; no video or biometric data is stored.
+              </p>
+            </div>
+          ) : (
+            <label className="border-2 border-dashed border-[var(--border-color)] hover:border-purple-500 rounded-2xl p-8 flex flex-col items-center justify-center cursor-pointer transition bg-[var(--bg-input)]/30 hover:bg-[var(--bg-input)]/60">
+              <Upload className="w-10 h-10 text-purple-400 mb-3" />
+              <span className="text-sm font-semibold text-[var(--text-primary)]">Choose a product image</span>
+              <span className="text-xs text-[var(--text-secondary)] mt-1">Up to 5 MiB and 12 megapixels</span>
+              <input type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
+            </label>
+          )}
 
           <div className="space-y-2 pt-2 border-t border-[var(--border-color)]">
             <span className="text-xs font-semibold text-[var(--text-secondary)] flex items-center gap-1.5">
@@ -264,7 +376,7 @@ const ProductClassification: React.FC<ProductClassificationProps> = ({ health })
               </div>
             ) : (
               <div className="p-8 text-center text-[var(--text-secondary)] text-xs border border-dashed border-[var(--border-color)] rounded-xl">
-                Upload a product image or pick a sample above to test category classification.
+                Upload a product image, capture from camera, or pick a sample above to test category classification.
               </div>
             )}
           </div>

@@ -10,7 +10,7 @@ import {
   Tooltip,
 } from 'chart.js';
 import { Bar, Doughnut } from 'react-chartjs-2';
-import { LineChart, Lock, TrendingUp } from 'lucide-react';
+import { Download, LineChart, Lock, TrendingUp } from 'lucide-react';
 import { api, isUnauthorizedError } from '../services/api';
 
 ChartJS.register(ArcElement, BarElement, CategoryScale, LinearScale, Tooltip, Legend);
@@ -85,19 +85,57 @@ const RetailIntelligencePage: React.FC = () => {
       ],
     };
 
+    const exportBenchmarkMarkdown = () => {
+      const lines = [
+        '# Retail Intelligence (UCI Online Retail II — M4 Benchmark)',
+        '',
+        '- **Dataset Lines**: 1,067,371 (2009-12-01 → 2011-12-09)',
+        '- **Nominal Net Revenue**: £19,287,251 (22.77% null CustomerID)',
+        '- **Identified Customers (RFM)**: 5,942 (K-means k=4 ARI 0.886)',
+        '- **Ridge Forecast WAPE**: 0.7909 vs 0.9157 seasonal-naive',
+        '',
+        '## RFM Quintile Segments',
+        ...rfmSegments.map((s) => `- **${s.label}**: ${s.share}% (${s.note})`),
+        '',
+        '## Recommendation Holdout Eval (2,336 users)',
+        '| Method | P@5 | R@5 | NDCG@5 | Coverage |',
+        '|---|---|---|---|---|',
+        ...recEval.map((r) => `| ${r.method} | ${r.p5} | ${r.r5} | ${r.ndcg5} | ${r.coverage} |`),
+      ];
+      const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `retail_intelligence_benchmark_${Date.now()}.md`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    };
+
     return (
       <div className="p-4 lg:p-8 max-w-7xl mx-auto space-y-6">
-        <div className="p-6 rounded-2xl glass-panel space-y-3">
-          <div className="flex items-center gap-2 text-amber-400 font-bold text-base">
-            <Lock className="w-5 h-5" />
-            <span>Operator Access Required</span>
+        <div className="p-6 rounded-2xl glass-panel flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-3">
+            <div className="flex items-center gap-2 text-amber-400 font-bold text-base">
+              <Lock className="w-5 h-5" />
+              <span>Operator Access Required</span>
+            </div>
+            <p className="text-sm text-[var(--text-secondary)]">
+              UCI Online Retail II (UK online retailer, wholesale-heavy) analytics, RFM segmentation, Apriori basket rules, and demand forecasts require operator authentication through the API.
+            </p>
+            <p className="text-xs text-[var(--text-secondary)]">
+              Anonymous sessions never receive customer-level records or synthetic dashboard numbers. Below are the verified offline evaluation results measured on the M4 benchmark dataset.
+            </p>
           </div>
-          <p className="text-sm text-[var(--text-secondary)]">
-            UCI Online Retail II (UK online retailer, wholesale-heavy) analytics, RFM segmentation, Apriori basket rules, and demand forecasts require operator authentication through the API.
-          </p>
-          <p className="text-xs text-[var(--text-secondary)]">
-            Anonymous sessions never receive customer-level records or synthetic dashboard numbers. Below are the verified offline evaluation results measured on the M4 benchmark dataset.
-          </p>
+          <button
+            type="button"
+            onClick={exportBenchmarkMarkdown}
+            className="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-[var(--border-color)] text-[var(--text-primary)] text-xs font-semibold flex items-center gap-2 transition shrink-0 self-start"
+          >
+            <Download className="w-4 h-4" />
+            <span>Export MD</span>
+          </button>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

@@ -25,6 +25,10 @@ async def chatbot_endpoint(
         result = await inference_executor.run(
             chatbot_service.generate_response,
             payload.message,
+            None,
+            None,
+            1.8,
+            payload.previous_intent,
         )
         response = ChatbotResponse.model_validate(result)
         if authorized:

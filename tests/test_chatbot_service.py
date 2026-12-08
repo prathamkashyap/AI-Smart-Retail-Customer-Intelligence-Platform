@@ -35,3 +35,16 @@ def test_chatbot_abstains_on_generic_stopword_query():
     assert res["abstained"] is True
     assert res["citations"] == []
     assert res["intent"] == "unknown_query"
+
+
+def test_chatbot_multiturn_followup_with_previous_intent():
+    res = chatbot_service.generate_response("How long does that take?", previous_intent="refunds")
+    assert res["abstained"] is False
+    assert res["intent"] == "refunds"
+    assert res["citations"] and res["citations"][0]["kb_id"] == "KB-V1-REFUNDS"
+
+
+def test_chatbot_multiturn_still_abstains_on_gibberish():
+    res = chatbot_service.generate_response("zzqx gibberish 999", previous_intent="returns")
+    assert res["abstained"] is True
+    assert res["citations"] == []
