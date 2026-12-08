@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight, Sparkles, X } from 'lucide-react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { ArrowRight, ChevronLeft, ChevronRight, Sparkles, X } from 'lucide-react';
 import type { TabId } from '../types/api';
 
 interface TourStep {
@@ -7,6 +7,16 @@ interface TourStep {
   title: string;
   description: string;
 }
+
+const NEXT_MODULE_MAP: Record<TabId, { tab: TabId; label: string }> = {
+  dashboard: { tab: 'sentiment', label: 'Explore Sentiment Analysis' },
+  sentiment: { tab: 'chatbot', label: 'Explore FAQ Chatbot' },
+  chatbot: { tab: 'product', label: 'Explore Product Classifier' },
+  product: { tab: 'retail', label: 'Explore Retail Intelligence' },
+  retail: { tab: 'face', label: 'Explore Customer Intelligence' },
+  face: { tab: 'stats', label: 'Explore Analytics & Logs' },
+  stats: { tab: 'dashboard', label: 'Back to Overview' },
+};
 
 const PAGE_TOURS: Record<TabId, TourStep[]> = {
   dashboard: [
@@ -68,13 +78,13 @@ const PAGE_TOURS: Record<TabId, TourStep[]> = {
       target: 'product-upload',
       title: 'Upload, Camera, or Sample Presets',
       description:
-        'Upload a product photo, capture a live frame via Use Camera, or pick a one-click sample preset (up to 5 MiB).',
+        'Upload a product photo, capture a live frame via Use Camera, or pick a sample preset. Inference requires externally provisioned ONNX artifacts.',
     },
     {
       target: 'product-results',
       title: 'MobileNetV2 ONNX Classification',
       description:
-        'Displays top predicted category, per-class probabilities, and OOD confidence threshold rejection (returns 503 when artifacts are off).',
+        'Displays top predicted category, per-class probabilities, and OOD confidence threshold rejection (or offline benchmark summary when 503).',
     },
     {
       target: 'product-search',
@@ -123,6 +133,7 @@ const PAGE_TOURS: Record<TabId, TourStep[]> = {
 
 interface GuidedDemoPanelProps {
   activeTab: TabId;
+  onSelectTab?: (tab: TabId) => void;
   onClose: () => void;
 }
 
@@ -133,14 +144,34 @@ interface SpotlightRect {
   height: number;
 }
 
-const GuidedDemoPanel: React.FC<GuidedDemoPanelProps> = ({ activeTab, onClose }) => {
+const GuidedDemoPanel: React.FC<GuidedDemoPanelProps> = ({ activeTab, onSelectTab, onClose }) => {
   const steps = PAGE_TOURS[activeTab] || PAGE_TOURS.dashboard;
   const [stepIndex, setStepIndex] = useState(0);
   const [rect, setRect] = useState<SpotlightRect | null>(null);
+  const dialogRef = useRef<HTMLElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     setStepIndex(0);
   }, [activeTab]);
+
+  // Save & restore focus + lock background scroll while walkthrough is open
+  useEffect(() => {
+    previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const focusTimer = window.setTimeout(() => {
+      const firstBtn = dialogRef.current?.querySelector<HTMLElement>('button');
+      firstBtn?.focus();
+    }, 30);
+
+    return () => {
+      window.clearTimeout(focusTimer);
+      document.body.style.overflow = prevOverflow;
+      previousFocusRef.current?.focus();
+    };
+  }, []);
 
   const currentStep = steps[Math.min(stepIndex, steps.length - 1)];
 
@@ -160,7 +191,7 @@ const GuidedDemoPanel: React.FC<GuidedDemoPanelProps> = ({ activeTab, onClose })
     setRect({
       top: Math.max(8, r.top - pad),
       left: Math.max(8, r.left - pad),
-      width: r.width + pad * 2,
+      width: Math.min(r.width + pad * 2, window.innerWidth - 16),
       height: r.height + pad * 2,
     });
   }, [currentStep]);
@@ -180,57 +211,85 @@ const GuidedDemoPanel: React.FC<GuidedDemoPanelProps> = ({ activeTab, onClose })
     };
   }, [currentStep, measureTarget]);
 
+  // Keyboard navigation: Esc to close, Tab/Shift+Tab focus trap inside dialog
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        onClose();
+        return;
+      }
+      if (e.key === 'Tab' && dialogRef.current) {
+        const focusables = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [onClose]);
 
   const isLast = stepIndex >= steps.length - 1;
+  const nextModule = NEXT_MODULE_MAP[activeTab];
 
-  // Position popover below the spotlight if space permits, otherwise above or centered
-  const popoverStyle: React.CSSProperties = rect
-    ? {
-        position: 'fixed',
-        top:
-          rect.top + rect.height + 210 < window.innerHeight
-            ? rect.top + rect.height + 14
-            : Math.max(16, rect.top - 200),
-        left: Math.min(Math.max(16, rect.left), Math.max(16, window.innerWidth - 380)),
-        zIndex: 60,
-      }
-    : {
-        position: 'fixed',
-        top: '50%',
-        left: '50%',
-        transform: 'translate(-50%, -50%)',
-        zIndex: 60,
-      };
+  const cardWidth = typeof window !== 'undefined' ? Math.min(368, window.innerWidth - 32) : 368;
+  const popoverStyle: React.CSSProperties =
+    rect && typeof window !== 'undefined'
+      ? {
+          position: 'fixed',
+          top:
+            rect.top + rect.height + 240 < window.innerHeight
+              ? rect.top + rect.height + 14
+              : Math.max(16, Math.min(window.innerHeight - 250, rect.top - 220)),
+          left: Math.min(Math.max(16, rect.left), Math.max(16, window.innerWidth - cardWidth - 16)),
+          zIndex: 60,
+        }
+      : {
+          position: 'fixed',
+          top: '50%',
+          left: '50%',
+          transform: 'translate(-50%, -50%)',
+          zIndex: 60,
+        };
 
   return (
     <div className="fixed inset-0 z-50 pointer-events-auto" aria-label="Guided platform walkthrough">
-      {/* Darkened backdrop with spotlight cutout when target is found */}
-      {rect ? (
+      {/* Darkened backdrop blocking background clicks */}
+      <div
+        onClick={onClose}
+        className="fixed inset-0 bg-black/70 pointer-events-auto"
+        aria-hidden="true"
+      />
+
+      {rect && (
         <div
-          onClick={onClose}
-          className="fixed rounded-2xl pointer-events-auto transition-all duration-300"
+          aria-hidden="true"
+          className="fixed rounded-2xl pointer-events-none transition-all duration-300"
           style={{
             top: rect.top,
             left: rect.left,
             width: rect.width,
             height: rect.height,
-            boxShadow: '0 0 0 9999px rgba(3, 5, 10, 0.76)',
-            border: '2px solid rgba(56, 189, 248, 0.85)',
+            boxShadow: '0 0 0 9999px rgba(3, 5, 10, 0.45)',
+            border: '2px solid rgba(56, 189, 248, 0.9)',
           }}
         />
-      ) : (
-        <div onClick={onClose} className="fixed inset-0 bg-black/75 backdrop-blur-[2px]" />
       )}
 
       {/* Floating tutorial card */}
       <section
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label={currentStep.title}
@@ -256,6 +315,17 @@ const GuidedDemoPanel: React.FC<GuidedDemoPanelProps> = ({ activeTab, onClose })
         </div>
 
         <p className="text-xs text-[var(--text-secondary)] leading-relaxed">{currentStep.description}</p>
+
+        {isLast && onSelectTab && nextModule && (
+          <button
+            type="button"
+            onClick={() => onSelectTab(nextModule.tab)}
+            className="w-full px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-[var(--border-color)] text-xs font-semibold text-sky-400 flex items-center justify-between transition"
+          >
+            <span>{nextModule.label}</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        )}
 
         <div className="pt-2 border-t border-[var(--border-color)] flex items-center justify-between gap-2">
           <div className="flex items-center gap-1">

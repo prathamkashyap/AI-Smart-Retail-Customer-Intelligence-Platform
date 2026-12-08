@@ -1,11 +1,15 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { BarChart3, Download, Filter, Lock, Search } from 'lucide-react';
+import { BarChart3, Download, Filter, KeyRound, Lock, Search } from 'lucide-react';
 import { api, getOperatorKey, isUnauthorizedError } from '../services/api';
 
 const PAGE_SIZE = 50;
 
-const StatisticsPage: React.FC = () => {
+interface StatisticsPageProps {
+  onOpenOperatorAuth?: () => void;
+}
+
+const StatisticsPage: React.FC<StatisticsPageProps> = ({ onOpenOperatorAuth }) => {
   const [offset, setOffset] = useState(0);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterType, setFilterType] = useState('ALL');
@@ -77,11 +81,28 @@ const StatisticsPage: React.FC = () => {
       </div>
 
       {isUnauthorized && (
-        <div className="px-4 py-3 rounded-xl glass-panel border border-amber-500/25 flex items-center gap-2.5 text-xs text-amber-400">
-          <Lock className="w-4 h-4 shrink-0" />
-          <span>
-            Operator Sign-In required to view stored prediction logs — showing empty table.
-          </span>
+        <div className="p-5 rounded-2xl glass-panel flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2 text-amber-400 font-bold text-sm">
+              <Lock className="w-4 h-4 shrink-0" />
+              <span>Operator Access Required for Stored Prediction Logs</span>
+            </div>
+            <p className="text-xs text-[var(--text-secondary)] leading-relaxed max-w-3xl">
+              Public demo submissions stay stateless and are never written to the database. Authorized{' '}
+              <span className="font-mono text-[var(--text-primary)]">X-API-Key</span> requests log model type,
+              predicted category, confidence score, and UTC timestamp to PostgreSQL with one-click CSV export.
+            </p>
+          </div>
+          {onOpenOperatorAuth && (
+            <button
+              type="button"
+              onClick={onOpenOperatorAuth}
+              className="px-4 py-2.5 rounded-xl prism-btn text-xs font-semibold flex items-center gap-2 transition shrink-0 self-start lg:self-center"
+            >
+              <KeyRound className="w-3.5 h-3.5" />
+              <span>Operator Sign-In</span>
+            </button>
+          )}
         </div>
       )}
 

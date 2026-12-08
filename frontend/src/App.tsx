@@ -69,7 +69,8 @@ export function App() {
   const healthQuery = useQuery({
     queryKey: ['health'],
     queryFn: api.getHealth,
-    retry: false,
+    retry: 2,
+    retryDelay: 3000,
     staleTime: 60_000,
   });
 
@@ -112,7 +113,7 @@ export function App() {
       case 'chatbot':
         return <ChatbotPage health={healthQuery.data} />;
       case 'stats':
-        return <StatisticsPage />;
+        return <StatisticsPage onOpenOperatorAuth={() => setOperatorModalOpen(true)} />;
     }
   };
 
@@ -147,6 +148,7 @@ export function App() {
         {state.guidedDemoOpen && (
           <GuidedDemoPanel
             activeTab={state.tab}
+            onSelectTab={(tab) => updateUrlState({ tab })}
             onClose={() => updateUrlState({ guidedDemoOpen: false })}
           />
         )}

@@ -365,7 +365,7 @@ const ChatbotPage: React.FC<ChatbotPageProps> = ({ health }) => {
 
           {mutation.isPending && (
             <div className="flex items-center gap-3 text-xs text-sky-400 font-medium p-3 rounded-xl bg-[var(--bg-input)] w-max">
-              <Sparkles className="w-4 h-4 animate-spin" /> Assistant is searching the knowledge base...
+              <Sparkles className="w-4 h-4 animate-spin" /> Assistant is searching the knowledge base (waking API if cold)…
             </div>
           )}
         </div>

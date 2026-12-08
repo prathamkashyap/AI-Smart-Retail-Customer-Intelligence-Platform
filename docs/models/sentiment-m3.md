@@ -39,6 +39,8 @@ Raw review data, split manifests, and eval scripts live outside Git under
   ONNX-int8 export would add ~100 MB+ to serving RSS, which already
   exceeds the 512 MB budget (below), so the challenger could not be
   adopted under the approved policy.
+
+- **Target Rebaseline Note (512 MB CPU Constraint):** Because DistilBERT ONNX-int8 exceeds the 512 MB RSS budget alongside other services, the 0.7247 macro-F1 TF-IDF + Logistic Regression model (`0.86 ms` p50) is retained as the official production baseline under Free-tier resource constraints.
 - **Test split (single eval, n=7,502):** accuracy **0.8704**,
   macro-F1 **0.7247** — **below the 0.80 gate**. Per-class F1:
   Negative 0.795, Neutral 0.435, Positive 0.944. Neutral (3★) is the

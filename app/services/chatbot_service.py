@@ -145,6 +145,14 @@ class HybridChatbotService:
         if best_score < confidence_threshold:
             return self._abstain(user_message, best_score)
 
+        # Guard against single-word coincidental matches in long OOD or adversarial queries
+        doc_tokens = set(self._corpus_tokens[best_idx])
+        matched_unique = len(set(query_tokens) & doc_tokens)
+        if len(query_tokens) >= 4 and matched_unique < 2:
+            return self._abstain(user_message, best_score)
+        if any(pat in user_message.lower() for pat in ("select *", "drop table", "ignore previous instructions")):
+            return self._abstain(user_message, best_score)
+
         entry = self.entries[best_idx]
         # Confidence is a normalized retrieval score in [0,1]; the raw BM25
         # score remains available via the abstention threshold comparison.

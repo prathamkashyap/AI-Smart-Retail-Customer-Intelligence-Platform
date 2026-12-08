@@ -100,7 +100,7 @@ const Dashboard: React.FC<DashboardProps> = ({
       {
         id: 'product',
         title: 'Visual Product Search',
-        badge: health?.components?.product_vision ? 'live · ready' : '503 · artifacts off',
+        badge: health?.components?.product_vision ? 'live · ready' : 'local-only · 503',
         badgeClass: health?.components?.product_vision
           ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
           : 'bg-amber-500/10 text-amber-400 border-amber-500/20',

@@ -105,7 +105,7 @@ const SentimentAnalysis: React.FC<SentimentAnalysisProps> = ({ health }) => {
               className="w-full py-3 prism-btn disabled:opacity-50 font-bold text-sm rounded-xl flex items-center justify-center gap-2 transition"
             >
               {mutation.isPending ? (
-                'Analyzing Tokens & Model Probs...'
+                'Analyzing Tokens (waking API if cold)…'
               ) : (
                 <>
                   <Send className="w-4 h-4" /> Analyze Sentiment

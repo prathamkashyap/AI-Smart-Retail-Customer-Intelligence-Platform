@@ -72,7 +72,7 @@ const Header: React.FC<HeaderProps> = ({
             aria-label="Model availability"
           >
             {healthLoading ? (
-              <span className="text-[var(--text-secondary)]">Checking models…</span>
+              <span className="text-sky-400 font-medium animate-pulse">Waking API…</span>
             ) : healthError ? (
               <span className="text-amber-400 font-medium">API health unavailable</span>
             ) : modelEntries.length > 0 ? (

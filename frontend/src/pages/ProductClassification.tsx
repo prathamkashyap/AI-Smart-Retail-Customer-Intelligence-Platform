@@ -158,7 +158,7 @@ const ProductClassification: React.FC<ProductClassificationProps> = ({ health })
                   : 'bg-amber-500/10 text-amber-400 border border-amber-500/20'
               }`}
             >
-              product_vision: {visionReady ? 'ready' : 'unavailable (503)'}
+              product_vision: {visionReady ? 'ready' : 'local-only (503)'}
             </span>
           )}
         </div>
@@ -264,7 +264,7 @@ const ProductClassification: React.FC<ProductClassificationProps> = ({ health })
               <button
                 type="button"
                 onClick={() => mutation.mutate(selectedFile)}
-                disabled={mutation.isPending}
+                disabled={mutation.isPending || visionReady === false}
                 className="w-full py-3 prism-btn disabled:opacity-60 font-bold text-sm rounded-xl flex items-center justify-center gap-2 transition"
               >
                 {mutation.isPending ? (
@@ -377,6 +377,13 @@ const ProductClassification: React.FC<ProductClassificationProps> = ({ health })
                     </div>
                   </div>
                 )}
+              </div>
+            ) : visionReady === false ? (
+              <div className="p-5 rounded-xl bg-amber-500/10 border border-amber-500/20 space-y-2 text-xs">
+                <p className="font-bold text-amber-400">Live Vision Inference Disabled on Free Tier (HTTP 503)</p>
+                <p className="text-[var(--text-secondary)] leading-relaxed">
+                  Genuine ONNX + ABO catalog artifacts are excluded from Git and not mounted on this 512 MB Render Free container. Verified offline MobileNetV2 benchmarks: <span className="font-mono text-[var(--text-primary)]">96.2%</span> val acc, <span className="font-mono text-[var(--text-primary)]">0.834</span> macro-F1, <span className="font-mono text-[var(--text-primary)]">80.1%</span> OOD rejection, <span className="font-mono text-[var(--text-primary)]">17.8 ms</span> p50.
+                </p>
               </div>
             ) : (
               <div className="p-8 text-center text-[var(--text-secondary)] text-xs border border-dashed border-[var(--border-color)] rounded-xl">
