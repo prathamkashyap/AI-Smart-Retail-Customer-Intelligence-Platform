@@ -69,6 +69,9 @@ describe('SmartRetail M5 Frontend', () => {
     fireEvent.click(screen.getByRole('button', { name: /Collapse sidebar/i }));
     expect(window.location.search).toContain('sidebar=collapsed');
 
+    fireEvent.click(screen.getByRole('button', { name: /Expand sidebar/i }));
+    expect(window.location.search).not.toContain('sidebar=collapsed');
+
     fireEvent.click(screen.getByRole('button', { name: 'Sentiment Analysis' }));
     expect(window.location.search).toContain('tab=sentiment');
   });

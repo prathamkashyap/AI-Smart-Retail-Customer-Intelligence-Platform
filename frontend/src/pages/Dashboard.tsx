@@ -70,42 +70,174 @@ const Dashboard: React.FC<DashboardProps> = ({
   }
 
   if (error && isUnauthorizedError(error)) {
+    const components = health?.components ? Object.entries(health.components) : [];
+    const readyCount = components.filter(([, ready]) => ready).length;
+
+    const moduleCards: Array<{
+      id: TabId;
+      title: string;
+      badge: string;
+      badgeClass: string;
+      summary: string;
+      meta: string;
+    }> = [
+      {
+        id: 'sentiment',
+        title: 'Sentiment Analysis',
+        badge: health?.components?.sentiment_model ? 'live · ready' : 'checking',
+        badgeClass: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
+        summary: 'Negation-preserving 1–3gram TF-IDF + Logistic Regression trained on 60k Amazon Reviews 2023 rows.',
+        meta: '87.0% test acc · 0.725 macro-F1 · 0.86 ms p50',
+      },
+      {
+        id: 'chatbot',
+        title: 'FAQ Support Assistant',
+        badge: health?.components?.chatbot_faq ? 'live · ready' : 'checking',
+        badgeClass: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
+        summary: 'Field-weighted BM25 retrieval over 20 curated store KB entries with kb_id citations & abstention.',
+        meta: '1.00 P@5 · 1.00 abstention · 0.21 ms p50',
+      },
+      {
+        id: 'product',
+        title: 'Visual Product Search',
+        badge: health?.components?.product_vision ? 'live · ready' : '503 · artifacts off',
+        badgeClass: health?.components?.product_vision
+          ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
+          : 'bg-amber-500/10 text-amber-400 border-amber-500/20',
+        summary: 'MobileNetV2 ONNX classifier & cosine search over 36,186 ABO catalog embeddings (5 categories).',
+        meta: '96.2% val acc · 80.1% OOD rejection · SHA-256 gated',
+      },
+      {
+        id: 'retail',
+        title: 'Retail Intelligence (UCI)',
+        badge: 'operator · benchmark',
+        badgeClass: 'bg-sky-500/10 text-sky-400 border-sky-500/20',
+        summary: 'RFM segmentation, Apriori basket rules, CF-SVD recommendations, and Ridge weekly demand forecasts.',
+        meta: '1.07M lines · 5,942 customers · CF-SVD 2× lift',
+      },
+      {
+        id: 'face',
+        title: 'Customer Intelligence',
+        badge: 'biometrics retired',
+        badgeClass: 'bg-white/5 text-[var(--text-secondary)] border-[var(--border-color)]',
+        summary: 'Legacy biometric routes return HTTP 410 Gone; replaced by operator-verified loyalty customer codes.',
+        meta: 'Privacy-first · zero face encodings stored',
+      },
+      {
+        id: 'stats',
+        title: 'Analytics & Prediction Logs',
+        badge: 'operator · X-API-Key',
+        badgeClass: 'bg-sky-500/10 text-sky-400 border-sky-500/20',
+        summary: 'Paginated audit trail and CSV export for authorized predictions stored in PostgreSQL.',
+        meta: 'Stateless public routes · zero anonymous PII',
+      },
+    ];
+
     return (
-      <div className="p-4 lg:p-8 max-w-5xl mx-auto space-y-6">
-        <div className="p-6 rounded-2xl glass-panel space-y-4">
-          <h2 className="font-bold text-lg text-[var(--text-primary)]">Explore the retail demos</h2>
-          <p className="text-sm text-[var(--text-secondary)]">
-            Try product classification, review sentiment, or store FAQs from the sidebar.
-            Stored analytics require operator access through the API.
-          </p>
-          <div className="flex flex-wrap gap-3 pt-2">
-            <button
-              type="button"
-              onClick={() => onSelectTab('product')}
-              className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold transition"
-            >
-              Try Product Classifier
-            </button>
+      <div className="p-4 lg:p-8 max-w-7xl mx-auto space-y-6">
+        <div className="p-6 rounded-2xl glass-panel flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="space-y-2 max-w-2xl">
+            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-[#121625] border border-sky-400/30 text-[11px] font-mono text-sky-400">
+              <span>Public Demo Mode</span>
+              <span className="text-[var(--text-secondary)]">·</span>
+              <span className="text-[var(--text-secondary)]">Stateless public endpoints</span>
+            </div>
+            <h2 className="font-bold text-xl text-[var(--text-primary)]">Explore the retail demos</h2>
+            <p className="text-sm text-[var(--text-secondary)]">
+              Try product classification, review sentiment, or store FAQs from the sidebar. Stored analytics require operator access through the API.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3 shrink-0">
             <button
               type="button"
               onClick={() => onSelectTab('sentiment')}
-              className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition"
+              className="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition"
             >
               Try Sentiment Analysis
             </button>
             <button
               type="button"
               onClick={() => onSelectTab('chatbot')}
-              className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition"
+              className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition"
             >
               Try FAQ Chatbot
+            </button>
+            <button
+              type="button"
+              onClick={() => onSelectTab('product')}
+              className="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-[var(--border-color)] text-[var(--text-primary)] text-xs font-semibold transition"
+            >
+              Try Product Classifier
             </button>
           </div>
         </div>
 
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <StatCard
+            title="Live Inference Services"
+            value={components.length > 0 ? `${readyCount} / ${components.length}` : '—'}
+            change="Render FastAPI · /api/v1/health"
+            icon={UserCheck}
+            color="emerald"
+          />
+          <StatCard
+            title="Sentiment NLP (M3)"
+            value="87.0%"
+            change="0.725 macro-F1 · 7,502 test reviews"
+            icon={Smile}
+            color="sky"
+          />
+          <StatCard
+            title="FAQ Knowledge Base"
+            value="20 entries"
+            change="1.00 P@5 & abstention · 0.21 ms p50"
+            icon={Users}
+            color="indigo"
+          />
+          <StatCard
+            title="UCI Retail II Corpus"
+            value="1.07M lines"
+            change="5,942 customers · £19.29M GBP"
+            icon={Calendar}
+            color="amber"
+          />
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {moduleCards.map((card) => (
+            <button
+              key={card.id}
+              type="button"
+              onClick={() => onSelectTab(card.id)}
+              className="text-left p-5 rounded-2xl glass-panel hover:border-sky-400/40 transition-all group flex flex-col justify-between gap-4"
+            >
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-sm font-bold text-[var(--text-primary)] group-hover:text-sky-400 transition">
+                    {card.title}
+                  </h3>
+                  <span className={`px-2 py-0.5 rounded-md text-[10px] font-mono border shrink-0 ${card.badgeClass}`}>
+                    {card.badge}
+                  </span>
+                </div>
+                <p className="text-xs text-[var(--text-secondary)] leading-relaxed">{card.summary}</p>
+              </div>
+              <div className="pt-3 border-t border-[var(--border-color)] flex items-center justify-between gap-2 text-[11px] font-mono">
+                <span className="text-[var(--text-secondary)] truncate">{card.meta}</span>
+                <span className="text-sky-400 font-semibold shrink-0">Open →</span>
+              </div>
+            </button>
+          ))}
+        </div>
+
         {health?.components && (
-          <div className="p-5 rounded-2xl glass-panel space-y-3">
-            <h3 className="text-sm font-bold text-[var(--text-primary)]">Live Model Availability</h3>
+          <div className="p-5 rounded-2xl glass-panel flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 className="text-sm font-bold text-[var(--text-primary)]">Live Model Availability</h3>
+              <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+                Vision artifacts stay disabled on the 512 MB Free tier; NLP and FAQ endpoints are live.
+              </p>
+            </div>
             <div className="flex flex-wrap gap-2">
               {Object.entries(health.components).map(([name, ready]) => (
                 <span

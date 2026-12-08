@@ -3,7 +3,6 @@ import {
   BarChart3,
   BotMessageSquare,
   ChevronLeft,
-  ChevronRight,
   LayoutDashboard,
   LineChart,
   MessageSquareHeart,
@@ -72,30 +71,42 @@ const Sidebar: React.FC<SidebarProps> = ({
         }`}
       >
         <div>
-          <div className="p-5 border-b border-[var(--border-color)] flex items-center justify-between gap-2">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="p-2.5 bg-[#121625] border border-white/15 rounded-xl shadow-lg shadow-sky-500/10 shrink-0">
+          <div className="h-[84px] px-4 border-b border-[var(--border-color)] flex items-center justify-between gap-2">
+            {collapsed ? (
+              <button
+                type="button"
+                onClick={onToggleCollapse}
+                className="mx-auto p-2.5 bg-[#121625] border border-white/15 hover:border-sky-400/50 rounded-xl shadow-lg shadow-sky-500/10 transition cursor-pointer"
+                aria-label="Expand sidebar"
+                title="Expand sidebar"
+              >
                 <Sparkles className="w-5 h-5 text-sky-400" />
-              </div>
-              {!collapsed && (
-                <div className="min-w-0">
-                  <h1 className="font-bold text-base font-mono text-[var(--text-primary)] tracking-tight leading-none truncate">
-                    smartretail
-                  </h1>
-                  <span className="text-[11px] font-mono prism-text font-semibold">v2.0 · systems</span>
+              </button>
+            ) : (
+              <>
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="p-2.5 bg-[#121625] border border-white/15 rounded-xl shadow-lg shadow-sky-500/10 shrink-0">
+                    <Sparkles className="w-5 h-5 text-sky-400" />
+                  </div>
+                  <div className="min-w-0">
+                    <h1 className="font-bold text-base font-mono text-[var(--text-primary)] tracking-tight leading-none truncate">
+                      smartretail
+                    </h1>
+                    <span className="text-[11px] font-mono prism-text font-semibold">v2.0 · systems</span>
+                  </div>
                 </div>
-              )}
-            </div>
 
-            <button
-              type="button"
-              onClick={onToggleCollapse}
-              className="hidden lg:inline-flex p-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition"
-              aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-              title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            >
-              {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
-            </button>
+                <button
+                  type="button"
+                  onClick={onToggleCollapse}
+                  className="hidden lg:inline-flex p-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition shrink-0"
+                  aria-label="Collapse sidebar"
+                  title="Collapse sidebar"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+              </>
+            )}
 
             <button
               type="button"
