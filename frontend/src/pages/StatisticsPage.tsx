@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { BarChart3, Download, Filter, Search } from 'lucide-react';
-import { api, isUnauthorizedError } from '../services/api';
+import { BarChart3, Download, Filter, Lock, Search } from 'lucide-react';
+import { api, getOperatorKey, isUnauthorizedError } from '../services/api';
 
 const PAGE_SIZE = 50;
 
@@ -9,25 +9,17 @@ const StatisticsPage: React.FC = () => {
   const [offset, setOffset] = useState(0);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterType, setFilterType] = useState('ALL');
+  const operatorUnlocked = Boolean(getOperatorKey());
 
   const { data, isLoading, error } = useQuery({
-    queryKey: ['prediction-logs', PAGE_SIZE, offset],
+    queryKey: ['prediction-logs', PAGE_SIZE, offset, operatorUnlocked],
     queryFn: () => api.getLogs(PAGE_SIZE, offset),
+    enabled: operatorUnlocked,
     retry: false,
   });
 
-  if (error) {
-    const message = isUnauthorizedError(error)
-      ? 'Stored prediction logs require operator access through the API.'
-      : 'Could not load prediction logs from the API.';
-    return (
-      <p role="status" className="p-8 text-sm text-[var(--text-secondary)]">
-        {message}
-      </p>
-    );
-  }
-
-  const logs = data?.items || [];
+  const isUnauthorized = !operatorUnlocked || (error ? isUnauthorizedError(error) : false);
+  const logs = isUnauthorized ? [] : data?.items || [];
   const page = data?.page || { limit: PAGE_SIZE, offset, total: 0 };
 
   const filteredLogs = logs.filter((log) => {
@@ -39,6 +31,7 @@ const StatisticsPage: React.FC = () => {
   });
 
   const exportCSV = () => {
+    if (!filteredLogs.length) return;
     const headers = ['ID', 'Prediction Type', 'Category/Outcome', 'Confidence', 'Created At'];
     const rows = filteredLogs.map((l) => [
       l.id,
@@ -59,9 +52,11 @@ const StatisticsPage: React.FC = () => {
   };
 
   return (
-    <div className="p-4 lg:p-8 space-y-8 max-w-7xl mx-auto">
-      <div data-tour="stats-header" className="p-6 rounded-2xl glass-panel relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="prism-hairline absolute top-0 left-0 right-0" />
+    <div className="p-4 lg:p-8 space-y-6 max-w-7xl mx-auto">
+      <div
+        data-tour="stats-header"
+        className="p-6 rounded-2xl glass-panel border-l-2 border-l-sky-400/70 flex flex-col md:flex-row md:items-center justify-between gap-4"
+      >
         <div>
           <h2 className="text-xl font-bold text-[var(--text-primary)] flex items-center gap-2">
             <BarChart3 className="w-6 h-6 text-emerald-400" />
@@ -74,11 +69,27 @@ const StatisticsPage: React.FC = () => {
         <button
           type="button"
           onClick={exportCSV}
-          className="px-4 py-2.5 prism-btn font-bold text-xs rounded-xl flex items-center gap-2 transition shrink-0"
+          disabled={filteredLogs.length === 0}
+          className="px-4 py-2.5 prism-btn disabled:opacity-45 font-bold text-xs rounded-xl flex items-center gap-2 transition shrink-0"
         >
           <Download className="w-4 h-4" /> Export CSV Report
         </button>
       </div>
+
+      {isUnauthorized && (
+        <div className="px-4 py-3 rounded-xl glass-panel border border-amber-500/25 flex items-center gap-2.5 text-xs text-amber-400">
+          <Lock className="w-4 h-4 shrink-0" />
+          <span>
+            Operator Sign-In required to view stored prediction logs — showing empty table.
+          </span>
+        </div>
+      )}
+
+      {error && !isUnauthorized && (
+        <div className="px-4 py-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xs text-rose-400">
+          Could not load prediction logs from the API.
+        </div>
+      )}
 
       <div className="p-6 rounded-2xl glass-panel space-y-6">
         <div className="flex flex-col md:flex-row gap-4 justify-between items-center">
@@ -131,7 +142,13 @@ const StatisticsPage: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border-color)] text-[var(--text-primary)]">
-              {isLoading ? (
+              {isUnauthorized ? (
+                <tr>
+                  <td colSpan={5} className="py-10 text-center text-[var(--text-secondary)]">
+                    No prediction logs available. Sign in with an Operator Key in the header to view stored records.
+                  </td>
+                </tr>
+              ) : isLoading ? (
                 <tr>
                   <td colSpan={5} className="py-8 text-center text-[var(--text-secondary)]">
                     Loading prediction log database...
@@ -164,7 +181,7 @@ const StatisticsPage: React.FC = () => {
           </table>
         </div>
 
-        {!isLoading && page.total > page.limit && (
+        {!isUnauthorized && !isLoading && page.total > page.limit && (
           <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
             <span>
               Showing {page.offset + 1}–{Math.min(page.offset + page.limit, page.total)} of {page.total}

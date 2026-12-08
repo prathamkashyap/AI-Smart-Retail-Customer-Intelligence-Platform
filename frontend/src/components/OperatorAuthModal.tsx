@@ -38,8 +38,7 @@ const OperatorAuthModal: React.FC<OperatorAuthModalProps> = ({ open, onClose, on
       aria-modal="true"
       aria-label="Operator API Key Sign-In"
     >
-      <div className="w-full max-w-md p-6 rounded-2xl glass-panel relative overflow-hidden space-y-5">
-        <div className="prism-hairline absolute top-0 left-0 right-0" />
+      <div className="w-full max-w-md p-6 rounded-2xl glass-panel border-l-2 border-l-sky-400/70 space-y-5">
 
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">

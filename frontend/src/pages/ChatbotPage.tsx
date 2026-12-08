@@ -256,8 +256,7 @@ const ChatbotPage: React.FC<ChatbotPageProps> = ({ health }) => {
 
   return (
     <div className="p-4 lg:p-8 max-w-6xl mx-auto min-h-[34rem] h-[calc(100vh-7rem)] flex flex-col space-y-5">
-      <div className="p-5 rounded-2xl glass-panel shrink-0 relative overflow-hidden">
-        <div className="prism-hairline absolute top-0 left-0 right-0" />
+      <div className="p-5 rounded-2xl glass-panel border-l-2 border-l-sky-400/70 shrink-0">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-xl font-bold text-[var(--text-primary)] flex items-center gap-2">

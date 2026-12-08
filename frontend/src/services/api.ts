@@ -131,4 +131,27 @@ export const api = {
     });
     return res.data;
   },
+
+  createCustomer: async (customerCode: string, name: string): Promise<{ customer_code: string; name: string; created_at: string }> => {
+    const res = await apiClient.post<{ customer_code: string; name: string; created_at: string }>('/customers', {
+      customer_code: customerCode,
+      name,
+    });
+    return res.data;
+  },
+
+  checkInCustomer: async (
+    customerCode: string
+  ): Promise<{ id: number; customer_code: string; occurred_at: string; idempotent_replay: boolean }> => {
+    const idempotencyKey =
+      typeof crypto !== 'undefined' && crypto.randomUUID
+        ? crypto.randomUUID()
+        : `checkin-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    const res = await apiClient.post<{ id: number; customer_code: string; occurred_at: string; idempotent_replay: boolean }>(
+      `/customers/${encodeURIComponent(customerCode)}/check-ins`,
+      {},
+      { headers: { 'Idempotency-Key': idempotencyKey } }
+    );
+    return res.data;
+  },
 };

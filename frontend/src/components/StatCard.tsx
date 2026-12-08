@@ -28,21 +28,25 @@ const iconBgMap: Record<NonNullable<StatCardProps['color']>, string> = {
 const StatCard: React.FC<StatCardProps> = ({ title, value, change, icon: Icon, color = 'indigo' }) => {
   return (
     <div
-      className={`p-6 rounded-2xl glass-panel bg-gradient-to-b ${colorMap[color]} transition-all duration-300 hover:scale-[1.01]`}
+      className={`p-5 rounded-2xl glass-panel bg-gradient-to-b ${colorMap[color]} transition-all duration-300 flex flex-col justify-between gap-3`}
     >
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider">{title}</span>
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[11px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider leading-tight">
+          {title}
+        </span>
         {Icon && (
-          <div className={`p-2.5 rounded-xl ${iconBgMap[color]}`}>
-            <Icon className="w-5 h-5" />
+          <div className={`p-2 rounded-xl shrink-0 ${iconBgMap[color]}`}>
+            <Icon className="w-4 h-4" />
           </div>
         )}
       </div>
 
-      <div className="mt-4 flex items-baseline justify-between gap-2">
-        <h3 className="text-3xl font-extrabold text-[var(--text-primary)] tracking-tight">{value}</h3>
+      <div className="space-y-2">
+        <h3 className="text-2xl lg:text-3xl font-extrabold text-[var(--text-primary)] tracking-tight whitespace-nowrap">
+          {value}
+        </h3>
         {change && (
-          <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+          <span className="inline-block text-[11px] font-mono px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 leading-snug">
             {change}
           </span>
         )}
