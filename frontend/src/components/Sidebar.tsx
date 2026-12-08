@@ -97,7 +97,7 @@ const Sidebar: React.FC<SidebarProps> = ({
               <button
                 type="button"
                 onClick={onToggleCollapse}
-                className="mx-auto p-2 bg-[#0b0f19] border border-white/15 prism-card-hover rounded-xl shadow-lg shadow-sky-500/10 transition cursor-pointer"
+                className="mx-auto p-2 bg-[var(--bg-input)] border border-[var(--border-color)] prism-card-hover rounded-xl shadow-lg shadow-sky-500/10 transition cursor-pointer"
                 aria-label="Expand sidebar"
                 title="Expand sidebar"
               >
@@ -106,7 +106,7 @@ const Sidebar: React.FC<SidebarProps> = ({
             ) : (
               <>
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="p-2 bg-[#0b0f19] border border-white/15 rounded-xl shadow-lg shadow-sky-500/10 shrink-0">
+                  <div className="p-2 bg-[var(--bg-input)] border border-[var(--border-color)] rounded-xl shadow-lg shadow-sky-500/10 shrink-0">
                     <BrandMark className="w-6 h-6" />
                   </div>
                   <div className="min-w-0">
