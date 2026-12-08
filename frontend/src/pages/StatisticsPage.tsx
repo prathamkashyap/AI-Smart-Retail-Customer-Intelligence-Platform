@@ -73,7 +73,7 @@ const StatisticsPage: React.FC = () => {
         <button
           type="button"
           onClick={exportCSV}
-          className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl shadow-lg shadow-emerald-600/30 flex items-center gap-2 transition shrink-0"
+          className="px-4 py-2.5 prism-btn font-bold text-xs rounded-xl flex items-center gap-2 transition shrink-0"
         >
           <Download className="w-4 h-4" /> Export CSV Report
         </button>
@@ -88,13 +88,13 @@ const StatisticsPage: React.FC = () => {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search category or type..."
-              className="w-full pl-10 pr-4 py-2.5 bg-[var(--bg-input)] border border-[var(--border-color)] rounded-xl text-xs text-[var(--text-primary)] placeholder-[var(--text-secondary)] focus:outline-none focus:border-emerald-500"
+              className="w-full pl-10 pr-4 py-2.5 bg-[var(--bg-input)] border border-[var(--border-color)] rounded-xl text-xs text-[var(--text-primary)] placeholder-[var(--text-secondary)] focus:outline-none focus:border-sky-400/60"
             />
           </div>
 
           <div className="flex items-center gap-2 overflow-x-auto w-full md:w-auto">
             <span className="text-xs text-[var(--text-secondary)] font-semibold mr-1 flex items-center gap-1">
-              <Filter className="w-3.5 h-3.5 text-emerald-400" /> Filter:
+              <Filter className="w-3.5 h-3.5 text-sky-400" /> Filter:
             </span>
             {[
               { id: 'ALL', label: 'All Predictions' },
@@ -108,8 +108,8 @@ const StatisticsPage: React.FC = () => {
                 onClick={() => setFilterType(f.id)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-medium transition ${
                   filterType === f.id
-                    ? 'bg-emerald-600 text-white font-bold'
-                    : 'bg-[var(--bg-input)] text-[var(--text-secondary)] hover:opacity-80'
+                    ? 'prism-active text-[var(--text-primary)] font-bold'
+                    : 'bg-[var(--bg-input)] border border-transparent text-[var(--text-secondary)] hover:opacity-80'
                 }`}
               >
                 {f.label}

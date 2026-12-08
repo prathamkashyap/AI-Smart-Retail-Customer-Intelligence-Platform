@@ -74,7 +74,7 @@ const GuidedDemoPanel: React.FC<GuidedDemoPanelProps> = ({ onSelectTab, onClose 
               key={step.tab}
               type="button"
               onClick={() => onSelectTab(step.tab)}
-              className="text-left p-3.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-color)] hover:border-indigo-500/50 transition flex flex-col justify-between gap-2"
+              className="text-left p-3.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-color)] prism-card-hover transition flex flex-col justify-between gap-2"
             >
               <div>
                 <div className="flex items-center justify-between gap-2">

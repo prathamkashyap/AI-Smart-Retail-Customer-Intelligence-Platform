@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import GuidedDemoPanel from './components/GuidedDemoPanel';
 import Header from './components/Header';
 import Sidebar from './components/Sidebar';
+import TopProgressBar from './components/TopProgressBar';
 import { useUrlState } from './hooks/useUrlState';
 import ChatbotPage from './pages/ChatbotPage';
 import CustomerRecognition from './pages/CustomerRecognition';
@@ -107,6 +108,7 @@ export function App() {
 
   return (
     <div className="flex min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] font-sans antialiased transition-colors duration-300">
+      <TopProgressBar activeTab={state.tab} />
       <Sidebar
         activeTab={state.tab}
         onSelectTab={(tab) => updateUrlState({ tab })}

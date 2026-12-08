@@ -7,12 +7,33 @@ import {
   LineChart,
   MessageSquareHeart,
   PackageSearch,
-  Sparkles,
   UserCheck,
   X,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { TabId } from '../types/api';
+
+const BrandMark: React.FC<{ className?: string }> = ({ className = 'w-6 h-6' }) => (
+  <svg viewBox="0 0 64 64" fill="none" className={className} aria-hidden="true">
+    <defs>
+      <linearGradient id="sr-brand-prism" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#38bdf8" />
+        <stop offset="35%" stopColor="#a855f7" />
+        <stop offset="68%" stopColor="#f472b6" />
+        <stop offset="100%" stopColor="#34d399" />
+      </linearGradient>
+    </defs>
+    <path
+      d="M32 10L51 21V43L32 54L13 43V21L32 10Z"
+      stroke="url(#sr-brand-prism)"
+      strokeWidth="3.2"
+      strokeLinejoin="round"
+    />
+    <path d="M13 21L32 32L51 21" stroke="url(#sr-brand-prism)" strokeWidth="2.8" strokeLinejoin="round" />
+    <path d="M32 32V54" stroke="url(#sr-brand-prism)" strokeWidth="2.8" strokeLinecap="round" />
+    <circle cx="32" cy="21.5" r="3.2" fill="#38bdf8" />
+  </svg>
+);
 
 interface MenuItem {
   id: TabId;
@@ -76,17 +97,17 @@ const Sidebar: React.FC<SidebarProps> = ({
               <button
                 type="button"
                 onClick={onToggleCollapse}
-                className="mx-auto p-2.5 bg-[#121625] border border-white/15 hover:border-sky-400/50 rounded-xl shadow-lg shadow-sky-500/10 transition cursor-pointer"
+                className="mx-auto p-2 bg-[#0b0f19] border border-white/15 prism-card-hover rounded-xl shadow-lg shadow-sky-500/10 transition cursor-pointer"
                 aria-label="Expand sidebar"
                 title="Expand sidebar"
               >
-                <Sparkles className="w-5 h-5 text-sky-400" />
+                <BrandMark className="w-6 h-6" />
               </button>
             ) : (
               <>
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="p-2.5 bg-[#121625] border border-white/15 rounded-xl shadow-lg shadow-sky-500/10 shrink-0">
-                    <Sparkles className="w-5 h-5 text-sky-400" />
+                  <div className="p-2 bg-[#0b0f19] border border-white/15 rounded-xl shadow-lg shadow-sky-500/10 shrink-0">
+                    <BrandMark className="w-6 h-6" />
                   </div>
                   <div className="min-w-0">
                     <h1 className="font-bold text-base font-mono text-[var(--text-primary)] tracking-tight leading-none truncate">
@@ -132,10 +153,10 @@ const Sidebar: React.FC<SidebarProps> = ({
                   aria-current={isActive ? 'page' : undefined}
                   className={`w-full flex items-center ${
                     collapsed ? 'justify-center px-2' : 'gap-3 px-4'
-                  } py-2.5 rounded-xl font-medium text-sm transition-all duration-200 border ${
+                  } py-2.5 rounded-xl font-medium text-sm transition-all duration-200 ${
                     isActive
-                      ? 'bg-[#121625] border-sky-400/40 text-white shadow-lg shadow-sky-500/10 font-semibold'
-                      : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/5 hover:border-[var(--border-color)]'
+                      ? 'prism-active text-[var(--text-primary)] font-semibold'
+                      : 'border border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/5 hover:border-[var(--border-color)]'
                   }`}
                 >
                   <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-sky-400' : 'text-[var(--text-secondary)]'}`} />

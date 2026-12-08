@@ -119,7 +119,7 @@ const RetailIntelligencePage: React.FC = () => {
                 </thead>
                 <tbody className="divide-y divide-[var(--border-color)] font-mono">
                   {recEval.map((row) => (
-                    <tr key={row.method} className={row.highlight ? 'bg-[#121625]/70 text-sky-400' : ''}>
+                    <tr key={row.method} className={row.highlight ? 'prism-active font-semibold' : ''}>
                       <td className="py-2.5 pr-3 font-sans font-medium text-[var(--text-primary)]">{row.method}</td>
                       <td className="py-2.5 px-2">{row.p5}</td>
                       <td className="py-2.5 px-2">{row.r5}</td>
@@ -208,7 +208,7 @@ const RetailIntelligencePage: React.FC = () => {
                 type="button"
                 onClick={() => setGranularity(g)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize ${
-                  granularity === g ? 'bg-indigo-600 text-white' : 'bg-[var(--bg-input)] text-[var(--text-secondary)]'
+                  granularity === g ? 'prism-active text-[var(--text-primary)]' : 'bg-[var(--bg-input)] text-[var(--text-secondary)]'
                 }`}
               >
                 {g}

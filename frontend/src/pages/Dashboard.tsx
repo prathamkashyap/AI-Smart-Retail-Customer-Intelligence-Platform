@@ -151,21 +151,21 @@ const Dashboard: React.FC<DashboardProps> = ({
             <button
               type="button"
               onClick={() => onSelectTab('sentiment')}
-              className="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition"
+              className="px-4 py-2.5 rounded-xl prism-btn text-xs font-semibold transition"
             >
               Try Sentiment Analysis
             </button>
             <button
               type="button"
               onClick={() => onSelectTab('chatbot')}
-              className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition"
+              className="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-[var(--border-color)] prism-card-hover text-[var(--text-primary)] text-xs font-semibold transition"
             >
               Try FAQ Chatbot
             </button>
             <button
               type="button"
               onClick={() => onSelectTab('product')}
-              className="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-[var(--border-color)] text-[var(--text-primary)] text-xs font-semibold transition"
+              className="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-[var(--border-color)] prism-card-hover text-[var(--text-primary)] text-xs font-semibold transition"
             >
               Try Product Classifier
             </button>
@@ -209,11 +209,11 @@ const Dashboard: React.FC<DashboardProps> = ({
               key={card.id}
               type="button"
               onClick={() => onSelectTab(card.id)}
-              className="text-left p-5 rounded-2xl glass-panel hover:border-sky-400/40 transition-all group flex flex-col justify-between gap-4"
+              className="text-left p-5 rounded-2xl glass-panel prism-card-hover transition-all group flex flex-col justify-between gap-4"
             >
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-sm font-bold text-[var(--text-primary)] group-hover:text-sky-400 transition">
+                  <h3 className="text-sm font-bold text-[var(--text-primary)] group-hover:prism-text transition">
                     {card.title}
                   </h3>
                   <span className={`px-2 py-0.5 rounded-md text-[10px] font-mono border shrink-0 ${card.badgeClass}`}>
@@ -224,7 +224,7 @@ const Dashboard: React.FC<DashboardProps> = ({
               </div>
               <div className="pt-3 border-t border-[var(--border-color)] flex items-center justify-between gap-2 text-[11px] font-mono">
                 <span className="text-[var(--text-secondary)] truncate">{card.meta}</span>
-                <span className="text-sky-400 font-semibold shrink-0">Open →</span>
+                <span className="prism-text font-semibold shrink-0">Open →</span>
               </div>
             </button>
           ))}

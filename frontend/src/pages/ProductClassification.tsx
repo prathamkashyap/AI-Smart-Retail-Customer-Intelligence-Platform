@@ -153,7 +153,7 @@ const ProductClassification: React.FC<ProductClassificationProps> = ({ health })
                 type="button"
                 onClick={() => mutation.mutate(selectedFile)}
                 disabled={mutation.isPending}
-                className="w-full py-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 disabled:opacity-60 text-white font-bold text-sm rounded-xl shadow-lg shadow-purple-600/30 flex items-center justify-center gap-2 transition"
+                className="w-full py-3 prism-btn disabled:opacity-60 font-bold text-sm rounded-xl flex items-center justify-center gap-2 transition"
               >
                 {mutation.isPending ? (
                   <>

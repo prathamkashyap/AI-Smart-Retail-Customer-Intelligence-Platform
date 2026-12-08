@@ -93,10 +93,10 @@ const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={onToggleGuidedDemo}
-            className={`px-3 py-2 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition ${
+            className={`px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition ${
               guidedDemoOpen
-                ? 'bg-indigo-600 text-white border-indigo-500'
-                : 'bg-slate-500/10 hover:bg-slate-500/20 border-[var(--border-color)] text-[var(--text-primary)]'
+                ? 'prism-active text-[var(--text-primary)]'
+                : 'bg-slate-500/10 hover:bg-slate-500/20 border border-[var(--border-color)] text-[var(--text-primary)]'
             }`}
           >
             <Compass className="w-3.5 h-3.5" />

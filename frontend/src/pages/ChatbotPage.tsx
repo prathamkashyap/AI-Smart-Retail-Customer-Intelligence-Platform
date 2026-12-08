@@ -144,7 +144,7 @@ const ChatbotPage: React.FC<ChatbotPageProps> = ({ health }) => {
                 <div
                   className={`p-4 rounded-2xl text-sm leading-relaxed ${
                     m.sender === 'user'
-                      ? 'bg-[#121625] border border-sky-400/35 text-white rounded-tr-none'
+                      ? 'prism-active text-[var(--text-primary)] rounded-tr-none'
                       : 'bg-[var(--bg-input)] text-[var(--text-primary)] border border-[var(--border-color)] rounded-tl-none'
                   }`}
                 >
@@ -218,7 +218,7 @@ const ChatbotPage: React.FC<ChatbotPageProps> = ({ health }) => {
           <button
             type="submit"
             disabled={mutation.isPending || !inputText.trim()}
-            className="px-6 py-3.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 disabled:opacity-50 text-white font-bold text-sm rounded-xl shadow-lg shadow-indigo-600/30 flex items-center gap-2 transition"
+            className="px-6 py-3.5 prism-btn disabled:opacity-50 font-bold text-sm rounded-xl flex items-center gap-2 transition"
           >
             <Send className="w-4 h-4" /> Send
           </button>

@@ -10,14 +10,23 @@
   --card-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
   --glass-bg: rgba(14, 17, 24, 0.84);
   --bg-input: rgba(9, 11, 16, 0.92);
+  --prism-surface: #0e1320;
   --rainbow: linear-gradient(
     115deg,
-    rgba(56, 189, 248, 0.88),
-    rgba(168, 85, 247, 0.88),
-    rgba(244, 114, 182, 0.88),
-    rgba(251, 191, 36, 0.88),
-    rgba(52, 211, 153, 0.88),
-    rgba(56, 189, 248, 0.88)
+    rgba(56, 189, 248, 0.92),
+    rgba(168, 85, 247, 0.92),
+    rgba(244, 114, 182, 0.92),
+    rgba(251, 191, 36, 0.92),
+    rgba(52, 211, 153, 0.92),
+    rgba(56, 189, 248, 0.92)
+  );
+  --rainbow-btn: linear-gradient(
+    115deg,
+    #0284c7,
+    #7c3aed,
+    #db2777,
+    #059669,
+    #0284c7
   );
 }
 
@@ -31,6 +40,7 @@
   --card-shadow: 0 10px 32px rgba(15, 23, 42, 0.06);
   --glass-bg: rgba(255, 255, 255, 0.92);
   --bg-input: #ffffff;
+  --prism-surface: #f0f5ff;
 }
 
 @keyframes prismShift {
@@ -73,6 +83,13 @@
   animation: prismShift 16s ease infinite;
 }
 
+.prism-progress-bar {
+  background: var(--rainbow);
+  background-size: 220% 220%;
+  animation: prismShift 3s linear infinite;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.55), 0 0 22px rgba(168, 85, 247, 0.35);
+}
+
 .prism-text {
   background: var(--rainbow);
   background-size: 240% 240%;
@@ -80,6 +97,43 @@
   background-clip: text;
   -webkit-text-fill-color: transparent;
   animation: prismShift 14s ease infinite;
+}
+
+.prism-active {
+  background:
+    linear-gradient(var(--prism-surface), var(--prism-surface)) padding-box,
+    var(--rainbow) border-box;
+  background-size: 100% 100%, 240% 240%;
+  border: 1px solid transparent;
+  box-shadow: 0 8px 26px rgba(56, 189, 248, 0.12), 0 2px 10px rgba(168, 85, 247, 0.12);
+  animation: prismShift 12s ease infinite;
+}
+
+.prism-btn {
+  background: var(--rainbow-btn);
+  background-size: 220% 220%;
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 8px 24px rgba(124, 58, 237, 0.25), 0 2px 10px rgba(14, 165, 233, 0.2);
+  animation: prismShift 10s ease infinite;
+}
+
+.prism-btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+  box-shadow: 0 10px 28px rgba(124, 58, 237, 0.35), 0 4px 14px rgba(56, 189, 248, 0.28);
+}
+
+.prism-card-hover {
+  transition: transform 0.2s ease, border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+
+.prism-card-hover:hover {
+  background:
+    linear-gradient(var(--prism-surface), var(--prism-surface)) padding-box,
+    var(--rainbow) border-box;
+  background-size: 100% 100%, 240% 240%;
+  border-color: transparent;
+  box-shadow: 0 10px 30px rgba(56, 189, 248, 0.12), 0 4px 14px rgba(168, 85, 247, 0.1);
 }
 
 /* Obsidian-glass cards matching portfolio-v2 */

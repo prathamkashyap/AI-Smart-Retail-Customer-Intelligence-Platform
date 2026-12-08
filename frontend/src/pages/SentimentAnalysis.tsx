@@ -97,7 +97,7 @@ const SentimentAnalysis: React.FC<SentimentAnalysisProps> = ({ health }) => {
               type="button"
               onClick={() => handleAnalyze()}
               disabled={mutation.isPending || !inputText.trim()}
-              className="w-full py-3 bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 disabled:opacity-50 text-white font-bold text-sm rounded-xl shadow-lg shadow-sky-600/30 flex items-center justify-center gap-2 transition"
+              className="w-full py-3 prism-btn disabled:opacity-50 font-bold text-sm rounded-xl flex items-center justify-center gap-2 transition"
             >
               {mutation.isPending ? (
                 'Analyzing Tokens & Model Probs...'
