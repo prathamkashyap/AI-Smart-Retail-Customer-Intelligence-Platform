@@ -60,7 +60,8 @@ const StatisticsPage: React.FC = () => {
 
   return (
     <div className="p-4 lg:p-8 space-y-8 max-w-7xl mx-auto">
-      <div className="p-6 rounded-2xl glass-panel bg-gradient-to-r from-emerald-900/40 via-teal-900/20 to-[var(--bg-primary)] flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="p-6 rounded-2xl glass-panel relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="prism-hairline absolute top-0 left-0 right-0" />
         <div>
           <h2 className="text-xl font-bold text-[var(--text-primary)] flex items-center gap-2">
             <BarChart3 className="w-6 h-6 text-emerald-400" />

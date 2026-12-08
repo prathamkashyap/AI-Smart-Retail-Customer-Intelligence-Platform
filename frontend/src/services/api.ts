@@ -13,9 +13,47 @@ import type {
 
 const API_ROOT = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
 const API_BASE_URL = `${API_ROOT}/api/v1`;
+const OPERATOR_KEY_STORAGE = 'smart_retail_operator_key';
+
+export function getOperatorKey(): string {
+  try {
+    return sessionStorage.getItem(OPERATOR_KEY_STORAGE) || '';
+  } catch {
+    return '';
+  }
+}
+
+export function setOperatorKey(key: string): void {
+  try {
+    const trimmed = key.trim();
+    if (trimmed) {
+      sessionStorage.setItem(OPERATOR_KEY_STORAGE, trimmed);
+    } else {
+      sessionStorage.removeItem(OPERATOR_KEY_STORAGE);
+    }
+  } catch {
+    // Ignore storage errors in restricted contexts
+  }
+}
+
+export function clearOperatorKey(): void {
+  try {
+    sessionStorage.removeItem(OPERATOR_KEY_STORAGE);
+  } catch {
+    // Ignore storage errors in restricted contexts
+  }
+}
 
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
+});
+
+apiClient.interceptors.request.use((config) => {
+  const key = getOperatorKey();
+  if (key) {
+    config.headers.set('X-API-Key', key);
+  }
+  return config;
 });
 
 export function getApiErrorMessage(err: unknown, fallback: string): string {

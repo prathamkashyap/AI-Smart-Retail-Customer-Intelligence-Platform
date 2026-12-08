@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, Compass, Menu, Moon, Share2, Sun } from 'lucide-react';
+import { Check, Compass, KeyRound, Menu, Moon, Share2, ShieldCheck, Sun } from 'lucide-react';
 import type { HealthResponse } from '../types/api';
 
 export interface HeaderProps {
@@ -10,6 +10,8 @@ export interface HeaderProps {
   onOpenMobileMenu: () => void;
   guidedDemoOpen: boolean;
   onToggleGuidedDemo: () => void;
+  operatorUnlocked: boolean;
+  onOpenOperatorAuth: () => void;
   health?: HealthResponse;
   healthLoading?: boolean;
   healthError?: boolean;
@@ -23,6 +25,8 @@ const Header: React.FC<HeaderProps> = ({
   onOpenMobileMenu,
   guidedDemoOpen,
   onToggleGuidedDemo,
+  operatorUnlocked,
+  onOpenOperatorAuth,
   health,
   healthLoading,
   healthError,
@@ -64,7 +68,7 @@ const Header: React.FC<HeaderProps> = ({
 
         <div className="flex items-center gap-2 flex-wrap">
           <div
-            className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-color)] text-[11px]"
+            className="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-color)] text-[11px]"
             aria-label="Model availability"
           >
             {healthLoading ? (
@@ -92,11 +96,34 @@ const Header: React.FC<HeaderProps> = ({
 
           <button
             type="button"
+            onClick={onOpenOperatorAuth}
+            className={`px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition ${
+              operatorUnlocked
+                ? 'prism-active text-[var(--text-primary)]'
+                : 'bg-white/5 hover:bg-white/10 border border-[var(--border-color)] text-[var(--text-primary)]'
+            }`}
+            title="Authenticate with X-API-Key (sessionStorage only)"
+          >
+            {operatorUnlocked ? (
+              <>
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Operator Active</span>
+              </>
+            ) : (
+              <>
+                <KeyRound className="w-3.5 h-3.5 text-sky-400" />
+                <span>Operator Sign-In</span>
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
             onClick={onToggleGuidedDemo}
             className={`px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition ${
               guidedDemoOpen
                 ? 'prism-active text-[var(--text-primary)]'
-                : 'bg-slate-500/10 hover:bg-slate-500/20 border border-[var(--border-color)] text-[var(--text-primary)]'
+                : 'bg-white/5 hover:bg-white/10 border border-[var(--border-color)] text-[var(--text-primary)]'
             }`}
           >
             <Compass className="w-3.5 h-3.5" />
@@ -106,7 +133,7 @@ const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={handleShare}
-            className="px-3 py-2 rounded-xl bg-slate-500/10 hover:bg-slate-500/20 border border-[var(--border-color)] text-[var(--text-primary)] text-xs font-semibold flex items-center gap-1.5 transition"
+            className="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-[var(--border-color)] text-[var(--text-primary)] text-xs font-semibold flex items-center gap-1.5 transition"
             title="Copy shareable URL for current tab and filters"
           >
             {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Share2 className="w-3.5 h-3.5" />}

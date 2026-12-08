@@ -89,7 +89,7 @@ describe('SmartRetail M5 Frontend', () => {
     fireEvent.click(screen.getByRole('button', { name: /Guided Demo/i }));
     expect(screen.getByLabelText('Guided platform walkthrough')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /The product is not good at all/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /The product is not good at all/i }));
     await waitFor(() => expect(sentimentSpy).toHaveBeenCalledTimes(1));
     expect(await screen.findByText('Negative')).toBeInTheDocument();
     expect(screen.getByText(/packaging: Negative/i)).toBeInTheDocument();
@@ -99,5 +99,18 @@ describe('SmartRetail M5 Frontend', () => {
     renderApp('/?tab=retail');
     expect(await screen.findByText(/Operator Access Required/i)).toBeInTheDocument();
     expect(screen.getByText(/UK online retailer, wholesale-heavy/i)).toBeInTheDocument();
+  });
+
+  it('stores operator API key in sessionStorage only via Operator Sign-In modal', async () => {
+    sessionStorage.clear();
+    renderApp('/');
+    fireEvent.click(await screen.findByRole('button', { name: /Operator Sign-In/i }));
+    const input = screen.getByLabelText(/X-API-Key/i);
+    fireEvent.change(input, { target: { value: 'test-operator-key-1234567890abcdef' } });
+    fireEvent.click(screen.getByRole('button', { name: /Unlock Operator Views/i }));
+
+    expect(sessionStorage.getItem('smart_retail_operator_key')).toBe('test-operator-key-1234567890abcdef');
+    expect(localStorage.getItem('smart_retail_operator_key')).toBeNull();
+    expect(await screen.findByRole('button', { name: /Operator Active/i })).toBeInTheDocument();
   });
 });

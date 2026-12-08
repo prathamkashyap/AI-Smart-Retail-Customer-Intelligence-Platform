@@ -1,19 +1,21 @@
-import { useEffect, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import GuidedDemoPanel from './components/GuidedDemoPanel';
 import Header from './components/Header';
+import OperatorAuthModal from './components/OperatorAuthModal';
 import Sidebar from './components/Sidebar';
 import TopProgressBar from './components/TopProgressBar';
 import { useUrlState } from './hooks/useUrlState';
-import ChatbotPage from './pages/ChatbotPage';
-import CustomerRecognition from './pages/CustomerRecognition';
-import Dashboard from './pages/Dashboard';
-import ProductClassification from './pages/ProductClassification';
-import RetailIntelligencePage from './pages/RetailIntelligencePage';
-import SentimentAnalysis from './pages/SentimentAnalysis';
-import StatisticsPage from './pages/StatisticsPage';
-import { api } from './services/api';
+import { api, getOperatorKey } from './services/api';
 import type { TabId } from './types/api';
+
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const RetailIntelligencePage = lazy(() => import('./pages/RetailIntelligencePage'));
+const CustomerRecognition = lazy(() => import('./pages/CustomerRecognition'));
+const ProductClassification = lazy(() => import('./pages/ProductClassification'));
+const SentimentAnalysis = lazy(() => import('./pages/SentimentAnalysis'));
+const ChatbotPage = lazy(() => import('./pages/ChatbotPage'));
+const StatisticsPage = lazy(() => import('./pages/StatisticsPage'));
 
 const THEME_STORAGE_KEY = 'smart_retail_theme';
 
@@ -57,9 +59,12 @@ const HEADER_META: Record<TabId, { title: string; subtitle: string }> = {
 };
 
 export function App() {
+  const queryClient = useQueryClient();
   const { state, updateUrlState } = useUrlState();
   const [darkMode, setDarkMode] = useState<boolean>(getInitialDarkMode);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [operatorModalOpen, setOperatorModalOpen] = useState(false);
+  const [operatorUnlocked, setOperatorUnlocked] = useState<boolean>(() => Boolean(getOperatorKey()));
 
   const healthQuery = useQuery({
     queryKey: ['health'],
@@ -76,6 +81,11 @@ export function App() {
       // Ignore storage errors in restricted contexts
     }
   }, [darkMode]);
+
+  const handleOperatorAuthChange = (unlocked: boolean) => {
+    setOperatorUnlocked(unlocked);
+    void queryClient.invalidateQueries();
+  };
 
   const headerMeta = HEADER_META[state.tab];
 
@@ -127,6 +137,8 @@ export function App() {
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
           guidedDemoOpen={state.guidedDemoOpen}
           onToggleGuidedDemo={() => updateUrlState({ guidedDemoOpen: !state.guidedDemoOpen })}
+          operatorUnlocked={operatorUnlocked}
+          onOpenOperatorAuth={() => setOperatorModalOpen(true)}
           health={healthQuery.data}
           healthLoading={healthQuery.isLoading}
           healthError={healthQuery.isError}
@@ -139,8 +151,22 @@ export function App() {
           />
         )}
 
-        <main className="flex-1 overflow-y-auto pb-12">{renderPage()}</main>
+        <main className="flex-1 overflow-y-auto pb-12">
+          <Suspense
+            fallback={
+              <div className="p-8 text-sm text-[var(--text-secondary)]">Loading view…</div>
+            }
+          >
+            {renderPage()}
+          </Suspense>
+        </main>
       </div>
+
+      <OperatorAuthModal
+        open={operatorModalOpen}
+        onClose={() => setOperatorModalOpen(false)}
+        onAuthChange={handleOperatorAuthChange}
+      />
     </div>
   );
 }

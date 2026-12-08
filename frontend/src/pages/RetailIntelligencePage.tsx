@@ -1,7 +1,19 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import {
+  ArcElement,
+  BarElement,
+  CategoryScale,
+  Chart as ChartJS,
+  Legend,
+  LinearScale,
+  Tooltip,
+} from 'chart.js';
+import { Bar, Doughnut } from 'react-chartjs-2';
 import { LineChart, Lock, TrendingUp } from 'lucide-react';
 import { api, isUnauthorizedError } from '../services/api';
+
+ChartJS.register(ArcElement, BarElement, CategoryScale, LinearScale, Tooltip, Legend);
 
 const RetailIntelligencePage: React.FC = () => {
   const [granularity, setGranularity] = useState<'weekly' | 'daily'>('weekly');
@@ -26,19 +38,52 @@ const RetailIntelligencePage: React.FC = () => {
   }
 
   if (summaryQuery.error && isUnauthorizedError(summaryQuery.error)) {
+    const isLight = typeof document !== 'undefined' && document.documentElement.classList.contains('light');
+    const chartTextColor = isLight ? '#475569' : '#a8b3c7';
+    const chartGridColor = isLight ? 'rgba(15, 23, 42, 0.07)' : 'rgba(255, 255, 255, 0.06)';
+
     const rfmSegments = [
-      { label: 'Potential Loyalists', share: 31.9, note: 'Growing repeat buyers', color: 'bg-sky-400' },
-      { label: 'Loyal', share: 22.2, note: 'Consistent order cadence', color: 'bg-indigo-400' },
-      { label: 'Champions', share: 21.6, note: 'Avg £9,612 · freq 18.1', color: 'bg-emerald-400' },
-      { label: 'At Risk', share: 16.2, note: 'Lapsing recency window', color: 'bg-amber-400' },
-      { label: 'Hibernating', share: 8.1, note: 'Avg net spend −£33.64', color: 'bg-rose-400' },
+      { label: 'Potential Loyalists', share: 31.9, note: 'Growing repeat buyers', color: '#38bdf8' },
+      { label: 'Loyal', share: 22.2, note: 'Consistent order cadence', color: '#818cf8' },
+      { label: 'Champions', share: 21.6, note: 'Avg £9,612 · freq 18.1', color: '#34d399' },
+      { label: 'At Risk', share: 16.2, note: 'Lapsing recency window', color: '#fbbf24' },
+      { label: 'Hibernating', share: 8.1, note: 'Avg net spend −£33.64', color: '#fb7185' },
     ];
+
+    const rfmChartData = {
+      labels: rfmSegments.map((s) => s.label),
+      datasets: [
+        {
+          data: rfmSegments.map((s) => s.share),
+          backgroundColor: rfmSegments.map((s) => s.color),
+          borderWidth: 0,
+        },
+      ],
+    };
 
     const recEval = [
       { method: 'Popularity baseline', p5: '0.0417', r5: '0.0062', ndcg5: '0.0430', coverage: '0.0009' },
       { method: 'Item-item co-purchase', p5: '0.0385', r5: '0.0110', ndcg5: '0.0388', coverage: '0.1180' },
       { method: 'CF (TruncatedSVD-64)', p5: '0.0783', r5: '0.0198', ndcg5: '0.0870', coverage: '0.0970', highlight: true },
     ];
+
+    const recChartData = {
+      labels: ['Popularity', 'Item-Item', 'CF (SVD-64)'],
+      datasets: [
+        {
+          label: 'Precision@5',
+          data: [0.0417, 0.0385, 0.0783],
+          backgroundColor: '#38bdf8',
+          borderRadius: 6,
+        },
+        {
+          label: 'NDCG@5',
+          data: [0.043, 0.0388, 0.087],
+          backgroundColor: '#a855f7',
+          borderRadius: 6,
+        },
+      ],
+    };
 
     return (
       <div className="p-4 lg:p-8 max-w-7xl mx-auto space-y-6">
@@ -79,33 +124,58 @@ const RetailIntelligencePage: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="p-6 rounded-2xl glass-panel space-y-4">
+          <div className="p-6 rounded-2xl glass-panel space-y-5">
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-sm font-bold text-[var(--text-primary)]">RFM Rule Quintiles (5,942 customers)</h3>
               <span className="text-[11px] font-mono text-[var(--text-secondary)]">Obs: 2011-12-10</span>
             </div>
-            <div className="space-y-3">
+
+            <div className="h-52">
+              <Doughnut
+                data={rfmChartData}
+                options={{
+                  responsive: true,
+                  maintainAspectRatio: false,
+                  plugins: {
+                    legend: { position: 'right', labels: { color: chartTextColor, boxWidth: 12, font: { size: 11 } } },
+                  },
+                }}
+              />
+            </div>
+
+            <div className="space-y-2 pt-2 border-t border-[var(--border-color)]">
               {rfmSegments.map((seg) => (
-                <div key={seg.label} className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-[var(--text-primary)]">{seg.label}</span>
-                    <span className="font-mono text-[var(--text-secondary)]">
-                      {seg.share}% · {seg.note}
-                    </span>
-                  </div>
-                  <div className="h-2 rounded-full bg-white/5 overflow-hidden">
-                    <div className={`h-full rounded-full ${seg.color}`} style={{ width: `${seg.share}%` }} />
-                  </div>
+                <div key={seg.label} className="flex items-center justify-between text-xs">
+                  <span className="font-semibold text-[var(--text-primary)]">{seg.label}</span>
+                  <span className="font-mono text-[var(--text-secondary)]">
+                    {seg.share}% · {seg.note}
+                  </span>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="p-6 rounded-2xl glass-panel space-y-4">
+          <div className="p-6 rounded-2xl glass-panel space-y-5">
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-sm font-bold text-[var(--text-primary)]">Recommendation Holdout Eval (2,336 users)</h3>
               <span className="text-[11px] font-mono text-[var(--text-secondary)]">80/20 time split</span>
             </div>
+
+            <div className="h-52">
+              <Bar
+                data={recChartData}
+                options={{
+                  responsive: true,
+                  maintainAspectRatio: false,
+                  plugins: { legend: { labels: { color: chartTextColor, font: { size: 11 } } } },
+                  scales: {
+                    x: { grid: { color: chartGridColor }, ticks: { color: chartTextColor } },
+                    y: { grid: { color: chartGridColor }, ticks: { color: chartTextColor } },
+                  },
+                }}
+              />
+            </div>
+
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
@@ -120,11 +190,11 @@ const RetailIntelligencePage: React.FC = () => {
                 <tbody className="divide-y divide-[var(--border-color)] font-mono">
                   {recEval.map((row) => (
                     <tr key={row.method} className={row.highlight ? 'prism-active font-semibold' : ''}>
-                      <td className="py-2.5 pr-3 font-sans font-medium text-[var(--text-primary)]">{row.method}</td>
-                      <td className="py-2.5 px-2">{row.p5}</td>
-                      <td className="py-2.5 px-2">{row.r5}</td>
-                      <td className="py-2.5 px-2">{row.ndcg5}</td>
-                      <td className="py-2.5 pl-2">{row.coverage}</td>
+                      <td className="py-2 pr-3 font-sans font-medium text-[var(--text-primary)]">{row.method}</td>
+                      <td className="py-2 px-2">{row.p5}</td>
+                      <td className="py-2 px-2">{row.r5}</td>
+                      <td className="py-2 px-2">{row.ndcg5}</td>
+                      <td className="py-2 pl-2">{row.coverage}</td>
                     </tr>
                   ))}
                 </tbody>
